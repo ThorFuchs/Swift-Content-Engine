@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-24.04
+    container: swift:6.4.2-noble
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - name: Tests
+        run: swift test --force-resolved-versions
+      - name: Files-only client links no SQLite
+        run: bash Scripts/check-files-only.sh
+      - name: Magazine example
+        run: bash Scripts/check-magazine.sh
+
+  macos:
+    name: macOS and iOS build
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - name: Tests
+        run: swift test --force-resolved-versions
+      - name: Files-only client links no SQLite
+        run: bash Scripts/check-files-only.sh
+      - name: Magazine example
+        run: bash Scripts/check-magazine.sh
+      # A build only. Nothing runs on a device or a simulator.
+      - name: Build the libraries for iOS
+        run: |
+          for scheme in ContentEngine ContentEngineSQLite; do
+            xcodebuild -scheme "$scheme" -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios" build -quiet
+          done

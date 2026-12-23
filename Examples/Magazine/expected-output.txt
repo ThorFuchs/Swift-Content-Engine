@@ -1,0 +1,49 @@
+
+Release 1
+current: rows-1
+  snapshots  files: posts/snapshots.md:1
+    -> bo  database: authors[slug="bo"]
+    -> row 2 in the database now: Bo Sample
+  tables  files: posts/tables.md:1
+    -> ann  database: authors[slug="ann"]
+    -> row 1 in the database now: Ann Example
+
+The rows are newer than the announced release
+refused: content refresh failed (revisions)
+  - configuration: the captured revisions do not belong together
+current: rows-1
+  snapshots  files: posts/snapshots.md:1
+    -> bo  database: authors[slug="bo"]
+    -> row 2 in the database now: Bo B. Sample
+  tables  files: posts/tables.md:1
+    -> ann  database: authors[slug="ann"]
+    -> row 1 in the database now: Ann Example
+
+Release 2
+current: rows-2
+  snapshots  files: posts/snapshots.md:1
+    -> bo  database: authors[slug="bo"]
+    -> row 2 in the database now: Bo B. Sample
+  tables  files: posts/tables.md:1
+    -> ann  database: authors[slug="ann"]
+    -> row 1 in the database now: Ann Example
+
+Release 3 has a broken row
+refused: content refresh failed (capture)
+  - database: authors[slug="bo"]: decode: expected text, found real (at /name)
+current: rows-2
+  snapshots  files: posts/snapshots.md:1
+    -> bo  database: authors[slug="bo"]
+  tables  files: posts/tables.md:1
+    -> ann  database: authors[slug="ann"]
+    -> row 1 in the database now: Ann Example
+
+Release 4 lacks an author
+refused: content refresh failed (load)
+  - files: posts/snapshots.md:1: danglingReference: the referenced entry does not exist (at /author)
+current: rows-2
+  snapshots  files: posts/snapshots.md:1
+    -> bo  database: authors[slug="bo"]
+  tables  files: posts/tables.md:1
+    -> ann  database: authors[slug="ann"]
+    -> row 1 in the database now: Ann Example
