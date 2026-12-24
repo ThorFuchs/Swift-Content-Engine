@@ -2,7 +2,11 @@
 
 Loads content from several sources into one validated snapshot. The first version reads Markdown and other files from a directory and rows from a SQLite database, checks that both belong together, and publishes them as one [`ContentSnapshot`](https://github.com/ThorFuchs/Swift-Content-Collections). Every entry leads back to its file and line, or to its table and key.
 
-**Status:** first slice, no release yet. The API can still change.
+**Status:** before 1.0. The API can still change in a minor version, see the [changelog](CHANGELOG.md).
+
+```swift
+.package(url: "https://github.com/ThorFuchs/Swift-Content-Engine.git", from: "0.1.0")
+```
 
 | Product | Contains | Links |
 |---|---|---|
@@ -69,6 +73,8 @@ bash Scripts/check-files-only.sh              # the files-only client links no S
 ```
 
 Requires Swift 6.4, macOS 15 or iOS 18, or Linux. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits.
+
+To release, merge a pull request that changes `VERSION` and adds the section to `CHANGELOG.md`. The workflow *Release* then creates the tag and the GitHub release. Tags are never moved or deleted.
 
 ## License
 

@@ -13,8 +13,8 @@ let package = Package(
         .package(url: "https://github.com/ThorFuchs/Swift-Content-Collections.git", from: "1.1.1", traits: []),
         // Content Collections decides the Swift-JSON version.
         .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.0"),
-        // Default traits only. The trait `SwiftJSON` of 1.7.0 requires Swift-JSON 1 and has to stay off.
-        .package(url: "https://github.com/ThorFuchs/Swift-SQLite.git", from: "1.7.0"),
+        // Without the trait `SwiftJSON`, which this package does not need.
+        .package(url: "https://github.com/ThorFuchs/Swift-SQLite.git", from: "1.8.0"),
     ],
     targets: [
         .target(name: "ContentEngine", dependencies: [
