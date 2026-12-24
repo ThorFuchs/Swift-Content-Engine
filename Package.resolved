@@ -1,0 +1,69 @@
+{
+  "originHash" : "de0abb5861490e0a3385c3db4454a463a43821f00bade33dbe8d859699031d0d",
+  "pins" : [
+    {
+      "identity" : "swift-content-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-Content-Collections.git",
+      "state" : {
+        "revision" : "249ca2d0d7d657fe6ca68a32bcff8e8e7f2c3ba7",
+        "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "swift-csv",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-CSV.git",
+      "state" : {
+        "revision" : "176f888483e938f2d182a0c5c5741744afbc79fe",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-gfm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-GFM.git",
+      "state" : {
+        "revision" : "085a6b9b7c8a397d504fd6e99a709695f04f745d",
+        "version" : "1.3.0"
+      }
+    },
+    {
+      "identity" : "swift-json",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-JSON.git",
+      "state" : {
+        "revision" : "031e89e22d368a8b9ef42e62fab01067c26e7c7e",
+        "version" : "2.0.1"
+      }
+    },
+    {
+      "identity" : "swift-sqlite",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-SQLite.git",
+      "state" : {
+        "revision" : "290b00d50041cbb4c7679a2eac36f07dce13e185",
+        "version" : "1.7.0"
+      }
+    },
+    {
+      "identity" : "swift-toml",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-TOML.git",
+      "state" : {
+        "revision" : "5577765ee6fded20a28b31b0edb7564dbb80f6b6",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-yaml",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-YAML.git",
+      "state" : {
+        "revision" : "587a17f153d8f6d67e5186c5e2e762471bf78cde",
+        "version" : "1.0.0"
+      }
+    }
+  ],
+  "version" : 3
+}

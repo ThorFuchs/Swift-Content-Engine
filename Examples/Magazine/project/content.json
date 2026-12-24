@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "collections": {
+    "posts": {
+      "mode": "records",
+      "sources": [{ "directory": "posts", "matching": "*.md" }],
+      "format": { "markdown": { "frontmatter": "yaml" } },
+      "schema": "schemas/post.schema.json",
+      "id": "fileStem",
+      "references": { "/author": "authors" }
+    },
+    "authors": {
+      "mode": "records",
+      "sources": [{ "file": "records/authors.json" }],
+      "format": { "json": { "layout": "array" } },
+      "schema": "schemas/author.schema.json",
+      "id": { "field": "/slug" }
+    }
+  }
+}

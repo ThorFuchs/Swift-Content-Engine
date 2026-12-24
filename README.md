@@ -1,1 +1,75 @@
-# Swift-Content-Engine
+# Swift Content Engine
+
+Loads content from several sources into one validated snapshot. The first version reads Markdown and other files from a directory and rows from a SQLite database, checks that both belong together, and publishes them as one [`ContentSnapshot`](https://github.com/ThorFuchs/Swift-Content-Collections). Every entry leads back to its file and line, or to its table and key.
+
+**Status:** first slice, no release yet. The API can still change.
+
+| Product | Contains | Links |
+|---|---|---|
+| `ContentEngine` | client, source contract, merging, publication, origins, file source | Content Collections |
+| `ContentEngineSQLite` | SQLite source | `ContentEngine`, Swift-SQLite, Swift-JSON |
+
+An app that uses only `ContentEngine` links no SQLite. SwiftPM still downloads Swift-SQLite, because it belongs to the package graph.
+
+## Use
+
+```swift
+let client = try ContentClient(
+    sources: [
+        FileSource(id: "files", directory: export),
+        SQLiteContentSource(
+            id: "database", path: databasePath,
+            revision: RevisionQuery(sql: "SELECT value FROM meta WHERE key = 'revision'", tables: ["meta"]),
+            queries: [RecordQuery(file: "records/authors.json", table: "authors", key: ["slug"],
+                                  sql: "SELECT slug, name FROM authors ORDER BY slug",
+                                  columns: [.init("slug", .text), .init("name", .text)])]),
+    ],
+    formats: .standard.registeringMarkdown(frontmatter: ["yaml": .yaml]),
+    revisionCheck: { revisions in
+        // Only the app knows which revisions belong together. Throw if these do not.
+    })
+
+let publication = try await client.refresh()
+let post = try publication.snapshot.entry("posts", id: "hello")!
+let author = try publication.snapshot.resolve(post, at: "/author")!
+print(publication.origin(of: author)!)   // database: authors[slug="ann"]
+```
+
+The project's manifest, `content.json`, comes from one of the sources. It declares `records/authors.json` like any other file.
+
+If a refresh fails or is cancelled, `client.current` stays as it was. The error names the source and the file and line, or the table and key. It contains no other values and no absolute paths.
+
+## Rules
+
+- A source returns a complete state with a revision, or an error.
+- Several sources need a `revisionCheck`. Without one, the client refuses to start.
+- The same path in two sources is an error. So are a path that is both file and directory, and two Unicode spellings of one path.
+- Overlapping refreshes run one after the other.
+- All limits are finite, see `CaptureLimits`.
+- REAL and BLOB columns are refused. Store a decimal as TEXT and declare it `.json`.
+
+## A directory is not a transaction
+
+`FileSource` copies all files into memory and computes the revision from the copied bytes. If something writes to the directory meanwhile, the copy can mix two states. The safe way is an export that never changes after it was written:
+
+1. Write the export into a new directory.
+2. Compute its revision with `FileSource.revision(of:)`.
+3. Write both, together with the database revision, into a small release file and replace that file atomically.
+4. Let the source follow the release file, and compare the revisions in `revisionCheck`.
+
+[Examples/Magazine](Examples/Magazine) does exactly this.
+
+## Examples and tests
+
+```bash
+swift run --package-path Examples/Magazine    # posts as files, authors as rows, and what gets refused
+swift run --package-path Examples/FilesOnly   # one directory, no SQLite
+swift test
+bash Scripts/check-files-only.sh              # the files-only client links no SQLite
+```
+
+Requires Swift 6.4, macOS 15 or iOS 18, or Linux. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits.
+
+## License
+
+Apache-2.0. Parts are copied from Swift Content Collections, see [NOTICE](NOTICE).
