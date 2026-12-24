@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ThorFuchs/Swift-JSON.git",
       "state" : {
-        "revision" : "031e89e22d368a8b9ef42e62fab01067c26e7c7e",
-        "version" : "2.0.1"
+        "revision" : "c88c9d070bd10121c0c618d2d7bd8df2c8dc8b77",
+        "version" : "2.0.2"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ThorFuchs/Swift-SQLite.git",
       "state" : {
-        "revision" : "290b00d50041cbb4c7679a2eac36f07dce13e185",
-        "version" : "1.7.0"
+        "revision" : "bf4401e491a0c50d6109c6033e9eb8519f54b07a",
+        "version" : "1.8.0"
       }
     },
     {

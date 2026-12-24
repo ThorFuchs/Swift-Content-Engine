@@ -7,7 +7,7 @@ let package = Package(
     dependencies: [
         .package(name: "Swift-Content-Engine", path: "../.."),
         .package(url: "https://github.com/ThorFuchs/Swift-Content-Collections.git", from: "1.1.1", traits: []),
-        .package(url: "https://github.com/ThorFuchs/Swift-SQLite.git", from: "1.7.0"),
+        .package(url: "https://github.com/ThorFuchs/Swift-SQLite.git", from: "1.8.0"),
     ],
     targets: [
         .executableTarget(name: "Magazine", dependencies: [
