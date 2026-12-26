@@ -18,7 +18,7 @@ public struct ContentPublication: Sendable {
 ///
 /// ``refresh()`` captures every source, checks the revisions, merges the files and loads them once. Only a refresh that
 /// passes every step replaces ``current``. The way through the client always yields a validated snapshot; live queries
-/// against a database are not part of it.
+/// against a database are not part of it. ``LiveContent`` decides when to refresh.
 public actor ContentClient {
     private let sources: [any SnapshotSource]
     private let revisionCheck: RevisionCheck?
@@ -76,6 +76,8 @@ public actor ContentClient {
     /// Overlapping calls run one after the other, in the order in which they reach the client. A later one starts to
     /// capture only after the earlier one has ended, so an older state is never published last.
     ///
+    /// If all files are the same as in ``current``, its snapshot is kept and nothing is validated again.
+    ///
     /// - Throws: ``ContentEngineError``, or `CancellationError` if the calling task was cancelled before the publication.
     @discardableResult
     public func refresh() async throws -> ContentPublication {
@@ -102,8 +104,15 @@ public actor ContentClient {
                                      revisionError: error)
         }
         let (files, origins) = try merge(states)
-        let snapshot = try await load(files, origins)
-        // No suspension after the load: the snapshot and its origins change together.
+        let snapshot: ContentSnapshot
+        // The same files give the same snapshot, so a check that finds nothing new costs no validation.
+        if let current, current.files.hasSameContent(as: files) {
+            try Task.checkCancellation()
+            snapshot = current.snapshot
+        } else {
+            snapshot = try await load(files, origins)
+        }
+        // No suspension from here on: the snapshot and its origins change together.
         let publication = ContentPublication(snapshot: snapshot, revisions: revisions, files: files, origins: origins)
         current = publication
         return publication

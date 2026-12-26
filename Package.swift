@@ -25,6 +25,7 @@ let package = Package(
             .product(name: "ContentCollections", package: "Swift-Content-Collections"),
             .product(name: "JSON", package: "Swift-JSON"),
             .product(name: "SQLiteSwift", package: "Swift-SQLite"),
+            .product(name: "SQLiteSwiftModels", package: "Swift-SQLite"),
         ]),
         .testTarget(name: "ContentEngineTests", dependencies: [
             "ContentEngine",
@@ -36,6 +37,7 @@ let package = Package(
             .product(name: "ContentCollectionsMarkdown", package: "Swift-Content-Collections"),
             .product(name: "ContentCollectionsYAML", package: "Swift-Content-Collections"),
             .product(name: "SQLiteSwift", package: "Swift-SQLite"),
+            .product(name: "SQLiteSwiftModels", package: "Swift-SQLite"),
         ]),
     ],
     swiftLanguageModes: [.v6]

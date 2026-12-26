@@ -10,8 +10,8 @@ Loads content from several sources into one validated snapshot. The first versio
 
 | Product | Contains | Links |
 |---|---|---|
-| `ContentEngine` | client, source contract, merging, publication, origins, file source | Content Collections |
-| `ContentEngineSQLite` | SQLite source | `ContentEngine`, Swift-SQLite, Swift-JSON |
+| `ContentEngine` | client, live refresh, source contract, merging, publication, origins, file source | Content Collections |
+| `ContentEngineSQLite` | SQLite source and its change signal | `ContentEngine`, Swift-SQLite, Swift-JSON |
 
 An app that uses only `ContentEngine` links no SQLite. SwiftPM still downloads Swift-SQLite, because it belongs to the package graph.
 
@@ -43,6 +43,28 @@ print(publication.origin(of: author)!)   // database: authors[slug="ann"]
 The project's manifest, `content.json`, comes from one of the sources. It declares `records/authors.json` like any other file.
 
 If a refresh fails or is cancelled, `client.current` stays as it was. The error names the source and the file and line, or the table and key. It contains no other values and no absolute paths.
+
+## Stay current
+
+`LiveContent` refreshes the client when something gives a reason, and hands out each new state:
+
+```swift
+let live = try LiveContent(client, following: [databaseSource.changes(in: modelStore)])
+let task = Task { await live.run() }          // until it is cancelled
+
+for await state in live.states() {
+    if let publication = state.publication { show(publication) }
+    if let error = state.error { report(error) }   // the last valid publication stays
+}
+```
+
+| Change | Noticed by |
+|---|---|
+| Commit through this `SQLiteModelStore` that changes the revision | `changes(in:)` |
+| Raw SQL, another store or another process | `modelStore.requestResync()` or `live.check()`, otherwise the timer |
+| File or release file | `live.check()`, for example from a file watcher of the app, otherwise the timer |
+
+The timer checks 60 seconds after the last success, see `RefreshPolicy`. A check reads the sources again but validates only if a file differs. Changes that follow each other quickly are published together. The engine itself watches no directory.
 
 ## Rules
 

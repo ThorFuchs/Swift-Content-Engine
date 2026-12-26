@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Live content.
+
+- `LiveContent` keeps a `ContentClient` current. It refreshes after signals, repeats failed refreshes with a growing delay, checks again after `RefreshPolicy.maximumAge`, and hands out every new state as an asynchronous sequence.
+- `SQLiteContentSource.changes(in:)` signals the commits of a `SQLiteModelStore`.
+- A refresh that finds the same files keeps the snapshot and validates nothing again.
+
+`ContentEngineSQLite` now also links `SQLiteSwiftModels` from Swift-SQLite.
+
 ## 0.2.0
 
 The complete state behind a publication.
