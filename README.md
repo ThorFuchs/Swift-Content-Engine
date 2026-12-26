@@ -29,15 +29,16 @@ let client = try ContentClient(
                                   columns: [.init("slug", .text), .init("name", .text)])]),
     ],
     formats: .standard.registeringMarkdown(frontmatter: ["yaml": .yaml]),
-    revisionCheck: { revisions in
-        // Only the app knows which revisions belong together. Throw if these do not.
-    })
+    // The producer's release file says which revisions belong together. A closure of your own works as well.
+    revisionCheck: ContentRelease.check(at: releaseFile))
 
 let publication = try await client.refresh()
 let post = try publication.snapshot.entry("posts", id: "hello")!
 let author = try publication.snapshot.resolve(post, at: "/author")!
 print(publication.origin(of: author)!)   // database: authors[slug="ann"]
 ```
+
+`publication.files` contains everything the snapshot was loaded from, also the manifest and the schemas: `publication.files["schemas/author.schema.json"]`.
 
 The project's manifest, `content.json`, comes from one of the sources. It declares `records/authors.json` like any other file.
 
@@ -50,6 +51,7 @@ If a refresh fails or is cancelled, `client.current` stays as it was. The error 
 - The same path in two sources is an error. So are a path that is both file and directory, and two Unicode spellings of one path.
 - Overlapping refreshes run one after the other.
 - All limits are finite, see `CaptureLimits`.
+- A directory that may become empty needs `"optional": true` in the manifest, or deleting its last file rejects the refresh.
 - REAL and BLOB columns are refused. Store a decimal as TEXT and declare it `.json`.
 
 ## A directory is not a transaction
@@ -58,8 +60,8 @@ If a refresh fails or is cancelled, `client.current` stays as it was. The error 
 
 1. Write the export into a new directory.
 2. Compute its revision with `FileSource.revision(of:)`.
-3. Write both, together with the database revision, into a small release file and replace that file atomically.
-4. Let the source follow the release file, and compare the revisions in `revisionCheck`.
+3. Write a `ContentRelease` with the name of the export, its revision and the database revision. `write(to:)` replaces the file atomically.
+4. Let the source follow the release file, and pass `ContentRelease.check(at:)` as `revisionCheck`.
 
 [Examples/Magazine](Examples/Magazine) does exactly this.
 

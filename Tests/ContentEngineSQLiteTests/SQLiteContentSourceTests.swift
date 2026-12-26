@@ -35,7 +35,7 @@ import Testing
             ]
 
             """#)
-        #expect(file.records?.map(\.description) == [#"price[region="eu", id="9007199254740993"]"#, #"price[region="us", id="1"]"#])
+        #expect(file.origins?.map(\.description) == [#"price[region="eu", id="9007199254740993"]"#, #"price[region="us", id="1"]"#])
     }
 
     @Test("no rows are an empty array")

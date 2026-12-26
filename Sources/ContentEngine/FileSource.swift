@@ -84,7 +84,7 @@ public struct FileSource: SnapshotSource {
     }
 
     /// Reads at most `count` bytes, so a file that keeps growing stays bounded.
-    private static func read(_ url: URL, atMost count: Int) throws -> [UInt8] {
+    static func read(_ url: URL, atMost count: Int) throws -> [UInt8] {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         var bytes: [UInt8] = []

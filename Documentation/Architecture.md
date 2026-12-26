@@ -25,11 +25,15 @@ A cancelled or failed unit publishes nothing. Cancelling a refresh that is still
 
 ## Source contract
 
-`SnapshotSource` has one method, `capture(limits:)`. Its result is plain memory: a revision and a list of files with path and bytes. Files made from rows also carry one `RecordOrigin` per item, which turns the item index in `ContentEntry.location` into a table and key.
+`SnapshotSource` has one method, `capture(limits:)`. Its result is plain memory: a revision and a list of files with path and bytes. Generated files also carry one origin per item, which turns the item index in `ContentEntry.location` into a table and key. A spreadsheet row (`SheetOrigin`) is possible as well; no source for spreadsheets exists yet.
 
 The contract has no writing, browsing or credentials. A source that cannot offer a fixed state with a revision does not fit it. Data that is large or changes all the time should be queried directly instead.
 
 Timeouts work by cancellation. A source that ignores cancellation delays the refresh, but its late state is refused. A load that has already published when its timeout ends counts as a success.
+
+## Releases
+
+`ContentRelease` is a small JSON file in which a producer names the revisions that belong together. `ContentRelease.check(at:)` reads it after all captures and accepts exactly these sources and revisions. If the producer replaces the file during a capture, the comparison is with the new release, so a mixture is refused. An app with another rule passes a closure of its own.
 
 ## SQLite
 
@@ -48,7 +52,8 @@ Content Collections quotes values in some messages, such as the ID of a dangling
 ## Known limits
 
 - A directory that is written during a capture can be copied in a mixed state. See the README for the safe way.
-- An empty directory is not captured, because a state holds files only. If a manifest names a directory that contains no file, the load reports `fileNotFound`.
+- An empty directory is not captured, because a state holds files only. Declare a source that may become empty with `"optional": true` in the manifest; otherwise Content Collections reports `fileNotFound`, on disk as well.
+- A publication keeps the bytes of all its files in memory.
 - Names that start with a dot are left out. Symbolic links and special files are refused.
 - Content Collections has no public digest. `ContentEngine` therefore contains a small SHA-256 instead of depending on Swift-JSON directly.
 - There is no observation of changes, no writing and no source for key-value stores or HTTP yet.

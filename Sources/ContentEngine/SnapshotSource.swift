@@ -38,11 +38,20 @@ public struct SourceState: Sendable {
 public struct SourceFile: Sendable, Hashable {
     public let path: String
     public let bytes: [UInt8]
-    /// For a file made from database rows: the row behind each item, in the order of the items. Nil for a real file.
-    public let records: [RecordOrigin]?
+    /// For a file that the source generated: the place behind each item, in the order of the items. Nil for a real file.
+    public let origins: [ContentOrigin.Place]?
 
-    public init(path: String, bytes: [UInt8], records: [RecordOrigin]? = nil) {
-        self.path = path; self.bytes = bytes; self.records = records
+    /// A file that exists as such in the source.
+    public init(path: String, bytes: [UInt8]) { self.init(path: path, bytes: bytes, origins: nil) }
+
+    /// A file made from database rows.
+    public init(path: String, bytes: [UInt8], records: [RecordOrigin]) {
+        self.init(path: path, bytes: bytes, origins: records.map(ContentOrigin.Place.record))
+    }
+
+    /// A generated file with a place for each item.
+    public init(path: String, bytes: [UInt8], origins: [ContentOrigin.Place]?) {
+        self.path = path; self.bytes = bytes; self.origins = origins
     }
 }
 
@@ -56,13 +65,13 @@ public struct CaptureLimits: Sendable, Hashable {
     public var maxFileBytes: Int
     /// The bytes of all paths and files.
     public var maxTotalBytes: Int
-    /// The database rows of all record files.
+    /// The items of all generated files, such as database rows.
     public var maxRecords: Int
     /// Wall-clock time for the capture of one source, at most one day. It ends a capture by cancelling its task.
     public var timeout: Duration
 
     public init(maxFiles: Int = 10_000, maxDirectories: Int = 10_000, maxFileBytes: Int = 1 << 20,
-                maxTotalBytes: Int = 16 << 20, maxRecords: Int = 50_000, timeout: Duration = .seconds(5)) {
+                maxTotalBytes: Int = 16 << 20, maxRecords: Int = 50_000, timeout: Duration = .seconds(30)) {
         self.maxFiles = maxFiles; self.maxDirectories = maxDirectories; self.maxFileBytes = maxFileBytes
         self.maxTotalBytes = maxTotalBytes; self.maxRecords = maxRecords; self.timeout = timeout
     }
