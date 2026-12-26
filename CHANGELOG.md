@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 The complete state behind a publication.
 
@@ -13,6 +13,8 @@ Breaking for code that does more than load:
 
 - `SourceFile.records` is now `origins`, an array of `ContentOrigin.Place`. The initializer with `records:` still works, but no longer accepts nil.
 - `ContentOrigin.Place` has the new case `sheet`. A `switch` without `default` has to handle it.
+
+Requires Swift-SQLite 1.8.0 and Swift-Content-Collections 1.1.1, as before.
 
 ## 0.1.0
 
