@@ -31,6 +31,20 @@ jobs:
       - name: Magazine example
         run: bash Scripts/check-magazine.sh
 
+  newest:
+    # The lockfile keeps the oldest supported versions. An app gets the newest ones.
+    name: Linux, newest packages
+    runs-on: ubuntu-24.04
+    container: swift:6.4.2-noble
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: swift package update
+      - name: Tests
+        run: swift test
+
   macos:
     name: macOS and iOS build
     runs-on: xcode-27

@@ -23,17 +23,36 @@ public struct RecordOrigin: Sendable, Hashable, CustomStringConvertible {
     }
 }
 
+/// The row or cell of a spreadsheet behind an entry.
+public struct SheetOrigin: Sendable, Hashable, CustomStringConvertible {
+    /// The workbook, as a path relative to its source.
+    public let file: String
+    public let sheet: String
+    /// Counts from 1, as spreadsheet programs do.
+    public let row: Int
+    /// The letters of the column, such as `B`. Nil for the whole row.
+    public let column: String?
+
+    public init(file: String, sheet: String, row: Int, column: String? = nil) {
+        self.file = file; self.sheet = sheet; self.row = row; self.column = column
+    }
+
+    public var description: String { "\(file)[\(sheet.debugDescription), \(column.map { "cell \($0)" } ?? "row ")\(row)]" }
+}
+
 /// Where something came from: the source, and the place in it.
 public struct ContentOrigin: Sendable, Hashable, CustomStringConvertible {
     public enum Place: Sendable, Hashable, CustomStringConvertible {
         /// A file with the line and item index, where the format provides them.
         case file(ContentLocation)
         case record(RecordOrigin)
+        case sheet(SheetOrigin)
 
         public var description: String {
             switch self {
             case .file(let location): location.description
             case .record(let record): record.description
+            case .sheet(let sheet): sheet.description
             }
         }
     }
@@ -50,19 +69,19 @@ public struct ContentOrigin: Sendable, Hashable, CustomStringConvertible {
 struct OriginIndex: Sendable {
     private struct File: Sendable {
         let source: SourceID
-        let records: [RecordOrigin]?
+        let origins: [ContentOrigin.Place]?
     }
     private var files: [String: File] = [:]
 
     mutating func add(_ file: SourceFile, from source: SourceID) {
-        files[file.path] = File(source: source, records: file.records)
+        files[file.path] = File(source: source, origins: file.origins)
     }
 
     /// Nil if no source supplied the file, for example because it is missing.
     func origin(of location: ContentLocation) -> ContentOrigin? {
         guard let file = files[location.file] else { return nil }
-        if let index = location.index, let records = file.records, records.indices.contains(index) {
-            return ContentOrigin(source: file.source, place: .record(records[index]))
+        if let index = location.index, let origins = file.origins, origins.indices.contains(index) {
+            return ContentOrigin(source: file.source, place: origins[index])
         }
         return ContentOrigin(source: file.source, place: .file(location))
     }

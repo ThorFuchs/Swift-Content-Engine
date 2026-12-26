@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+The complete state behind a publication.
+
+- `ContentPublication.files` contains every file the snapshot was loaded from, also the manifest and the schemas.
+- `ContentRelease` names the revisions that belong together. `ContentRelease.check(at:)` is a ready `revisionCheck`.
+- `SheetOrigin` can name the row or cell of a spreadsheet. No source uses it yet.
+- `CaptureLimits.timeout` is 30 seconds by default instead of 5, which was too short on a busy Mac.
+
+Breaking for code that does more than load:
+
+- `SourceFile.records` is now `origins`, an array of `ContentOrigin.Place`. The initializer with `records:` still works, but no longer accepts nil.
+- `ContentOrigin.Place` has the new case `sheet`. A `switch` without `default` has to handle it.
+
 ## 0.1.0
 
 First release. Content from several sources becomes one validated snapshot.

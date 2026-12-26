@@ -139,6 +139,57 @@ import Testing
         #expect(await source.captures == 1)
     }
 
+    // MARK: The complete state
+
+    @Test("a publication contains the manifest, the schemas and generated files")
+    func files() async throws {
+        let client = try ContentClient(sources: [
+            ScriptedSource("files") { _ in SourceState(revision: "r", files: [Notes.manifest, Notes.schema]) },
+            ScriptedSource("rows") { _ in
+                SourceState(revision: "r", files: [SourceFile(path: "notes.json", bytes: Notes.file("n").bytes, records: [RecordOrigin(table: "t", key: [])])])
+            },
+        ], revisionCheck: { _ in })
+        let files = try await client.refresh().files
+        #expect(files.paths == ["content.json", "note.schema.json", "notes.json"])
+        #expect(files["note.schema.json"] == Notes.schema.bytes && files["notes.json"] == Notes.file("n").bytes)
+        #expect(files["missing"] == nil && files[""] == nil && files["/content.json"] == nil)
+        #expect(try ContentConfiguration.manifest(files: files).collections.map(\.name) == ["notes"])
+    }
+
+    @Test("after the last file of an optional directory is deleted, the collection is empty")
+    func lastFileDeleted() async throws {
+        @Sendable func manifest(_ optional: Bool) -> SourceFile {
+            SourceFile(path: "content.json", bytes: Array(String(decoding: Notes.manifest.bytes, as: UTF8.self).replacingOccurrences(
+                of: #"{"file":"notes.json"}"#, with: #"{"directory":"notes","matching":"*.json","optional":\#(optional)}"#).utf8))
+        }
+        for optional in [true, false] {
+            let client = try ContentClient(sources: [ScriptedSource("files") { number in
+                let notes = number == 1 ? [SourceFile(path: "notes/a.json", bytes: Notes.file("a").bytes)] : []
+                return SourceState(revision: "r\(number)", files: [manifest(optional), Notes.schema] + notes)
+            }])
+            #expect(try await client.refresh().noteIDs == ["a"])
+            if optional {
+                #expect(try await client.refresh().noteIDs.isEmpty)
+            } else {
+                #expect(await engineError { try await client.refresh() }?.problems.first?.code == .fileNotFound)
+                #expect(try await client.current?.noteIDs == ["a"])
+            }
+        }
+    }
+
+    @Test("an entry of a generated file leads to its spreadsheet row")
+    func sheetOrigin() async throws {
+        let place = ContentOrigin.Place.sheet(SheetOrigin(file: "notes.xlsx", sheet: "All notes", row: 7))
+        let client = try ContentClient(sources: [ScriptedSource("office") { _ in
+            SourceState(revision: "r", files: [Notes.manifest, Notes.schema, SourceFile(path: "notes.json", bytes: Notes.file("n").bytes, origins: [place])])
+        }])
+        let publication = try await client.refresh()
+        let origin = publication.origin(of: try #require(try publication.snapshot.entry("notes", id: "n")))
+        #expect(origin == ContentOrigin(source: "office", place: place))
+        #expect(origin?.description == #"office: notes.xlsx["All notes", row 7]"#)
+        #expect(SheetOrigin(file: "notes.xlsx", sheet: "A", row: 7, column: "B").description == #"notes.xlsx["A", cell B7]"#)
+    }
+
     // MARK: Rules and limits
 
     @Test("a client without sources, with equal names, without a rule or without finite limits is refused")

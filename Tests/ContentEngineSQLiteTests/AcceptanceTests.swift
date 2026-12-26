@@ -85,8 +85,8 @@ import Testing
         try await magazine.commit("db2", ["DELETE FROM authors", "INSERT INTO authors VALUES ('cy', 'Cy')"])
         committed.raise()
         let old = try await capture.value, new = try await magazine.databaseSource().capture(limits: CaptureLimits())
-        #expect(old.revision == "db1" && old.files[0].records?.map(\.key.first?.value) == ["ann", "bo"])
-        #expect(new.revision == "db2" && new.files[0].records?.map(\.key.first?.value) == ["cy"])
+        #expect(old.revision == "db1" && old.files[0].origins == ["ann", "bo"].map { author($0).place })
+        #expect(new.revision == "db2" && new.files[0].origins == [author("cy").place])
     }
 
     @Test("9: equal content has the same generation, whatever the order of the sources")

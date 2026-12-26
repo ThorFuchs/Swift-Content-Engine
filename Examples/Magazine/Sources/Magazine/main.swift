@@ -11,21 +11,11 @@ import SQLiteSwift
 
 // MARK: The producer
 
-/// Says which export of the files and which revision of the database belong together. The producer writes it last and
-/// replaces it atomically.
-struct Release: Codable {
-    let export: String
-    let filesRevision: String
-    let databaseRevision: String
-
-    static func read(_ root: URL) throws -> Release {
-        try JSONDecoder().decode(Release.self, from: Data(contentsOf: root.appendingPathComponent("release.json")))
-    }
-}
-
-/// Writes exports that never change afterwards, and announces releases.
+/// Writes exports that never change afterwards. The release says which export and which revision of the database belong
+/// together; the producer writes it last.
 struct Producer {
     let root: URL
+    let release: URL
     let database: SQLiteDatabase
 
     func export(_ name: String, from project: URL) throws {
@@ -43,20 +33,17 @@ struct Producer {
 
     func announce(export: String, databaseRevision: String) throws {
         let files = try FileSource.copy(root.appendingPathComponent("exports").appendingPathComponent(export))
-        let release = Release(export: export, filesRevision: try FileSource.revision(of: files), databaseRevision: databaseRevision)
-        try JSONEncoder().encode(release).write(to: root.appendingPathComponent("release.json"), options: .atomic)
+        try ContentRelease(name: export, revisions: ["files": try FileSource.revision(of: files), "database": databaseRevision]).write(to: release)
     }
 }
 
 // MARK: The client
 
-enum ReleaseError: Error { case mixedRevisions }
-
-func makeClient(_ root: URL, database path: String) throws -> ContentClient {
+func makeClient(_ root: URL, release: URL, database path: String) throws -> ContentClient {
     try ContentClient(
         sources: [
             // Follows the announced export. The export itself is never written again.
-            FileSource(id: "files") { root.appendingPathComponent("exports").appendingPathComponent(try Release.read(root).export) },
+            FileSource(id: "files") { root.appendingPathComponent("exports").appendingPathComponent(try ContentRelease(contentsOf: release).name) },
             SQLiteContentSource(
                 id: "database", path: path,
                 revision: RevisionQuery(sql: "SELECT value FROM meta WHERE key = 'revision'", tables: ["meta"]),
@@ -65,11 +52,8 @@ func makeClient(_ root: URL, database path: String) throws -> ContentClient {
                                       columns: [.init("slug", .text), .init("name", .text)])]),
         ],
         formats: .standard.registeringMarkdown(frontmatter: ["yaml": .yaml]),
-        // Only the app knows what belongs together.
-        revisionCheck: { revisions in
-            let release = try Release.read(root)
-            guard revisions == ["files": release.filesRevision, "database": release.databaseRevision] else { throw ReleaseError.mixedRevisions }
-        })
+        // Refuses everything that is not exactly what the release names.
+        revisionCheck: ContentRelease.check(at: release))
 }
 
 /// Refreshes and prints the way from every post to its author and back to the row.
@@ -109,8 +93,9 @@ let database = try await SQLiteDatabase.open(SQLiteConfiguration(path: path), mi
         CREATE TABLE authors (slug TEXT PRIMARY KEY, name);
         """),
 ])
-let producer = Producer(root: root, database: database)
-let client = try makeClient(root, database: path)
+let release = root.appendingPathComponent("release.json")
+let producer = Producer(root: root, release: release, database: database)
+let client = try makeClient(root, release: release, database: path)
 
 try producer.export("one", from: project)
 try await producer.commit("rows-1", ["INSERT INTO authors VALUES ('ann', 'Ann Example'), ('bo', 'Bo Sample')"])

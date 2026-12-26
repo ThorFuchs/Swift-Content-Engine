@@ -4,6 +4,8 @@ import ContentCollections
 public struct ContentPublication: Sendable {
     public let snapshot: ContentSnapshot
     public let revisions: [SourceID: String]
+    /// The files the snapshot was loaded from, with the manifest and the schemas. They stay in memory with the publication.
+    public let files: ContentFiles
     let origins: OriginIndex
 
     /// Where an entry of this publication's snapshot came from: source, file and line, or source, table and key.
@@ -102,7 +104,7 @@ public actor ContentClient {
         let (files, origins) = try merge(states)
         let snapshot = try await load(files, origins)
         // No suspension after the load: the snapshot and its origins change together.
-        let publication = ContentPublication(snapshot: snapshot, revisions: revisions, origins: origins)
+        let publication = ContentPublication(snapshot: snapshot, revisions: revisions, files: files, origins: origins)
         current = publication
         return publication
     }
@@ -134,7 +136,7 @@ public actor ContentClient {
     }
 
     /// Combines the files of all sources, in the order of the sources, and checks paths and limits.
-    private func merge(_ states: [(source: SourceID, state: SourceState)]) throws -> ([String: [UInt8]], OriginIndex) {
+    private func merge(_ states: [(source: SourceID, state: SourceState)]) throws -> (ContentFiles, OriginIndex) {
         var paths = PathSet(), files: [String: [UInt8]] = [:], origins = OriginIndex()
         var bytes = 0, records = 0
         for (source, state) in states {
@@ -147,8 +149,8 @@ public actor ContentClient {
                     throw ContentEngineError(.merge, [ContentProblem(error, source: source)])
                 }
                 bytes += file.path.utf8.count + file.bytes.count
-                records += file.records?.count ?? 0
-                guard file.bytes.count <= limits.maxFileBytes || file.records != nil else { throw failure("a file is larger than \(limits.maxFileBytes) bytes") }
+                records += file.origins?.count ?? 0
+                guard file.bytes.count <= limits.maxFileBytes || file.origins != nil else { throw failure("a file is larger than \(limits.maxFileBytes) bytes") }
                 guard bytes <= limits.maxTotalBytes else { throw failure("all sources together exceed \(limits.maxTotalBytes) bytes") }
                 guard records <= limits.maxRecords else { throw failure("all sources together have more than \(limits.maxRecords) records") }
                 files[file.path] = file.bytes
@@ -156,13 +158,15 @@ public actor ContentClient {
                 origins.add(file, from: source)
             }
         }
-        return (files, origins)
+        do { return (try ContentFiles(files), origins) } catch {
+            throw ContentEngineError(.merge, [ContentProblem(error, origins: origins)])
+        }
     }
 
-    private func load(_ files: [String: [UInt8]], _ origins: OriginIndex) async throws -> ContentSnapshot {
+    private func load(_ files: ContentFiles, _ origins: OriginIndex) async throws -> ContentSnapshot {
         do {
-            let tree = try ContentMemoryFileTree(files), store = store
-            return try await withDeadline(loadTimeout) { try await store.reload(files: tree) }
+            let store = store
+            return try await withDeadline(loadTimeout) { try await store.reload(files: files) }
         } catch {
             try Task.checkCancellation()
             switch error {
