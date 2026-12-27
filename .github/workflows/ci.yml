@@ -48,6 +48,8 @@ jobs:
         run: bash Scripts/check-magazine.sh
       - name: Workbook example
         run: bash Scripts/check-workbook.sh
+      - name: Documentation
+        run: bash Scripts/build-docs.sh
 
   newest:
     # The lockfile keeps the oldest supported versions. An app gets the newest ones.
@@ -68,7 +70,7 @@ jobs:
     if: needs.linux.outputs.prose != 'true'
     name: macOS and iOS build
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
         with:
@@ -82,8 +84,10 @@ jobs:
         run: bash Scripts/check-magazine.sh
       - name: Workbook example
         run: bash Scripts/check-workbook.sh
-      # A build only. Nothing runs on a device or a simulator.
-      - name: Build the libraries for iOS
+      - name: Tests on an iPhone simulator
+        run: bash Scripts/test-ios-simulator.sh
+      # A build only. Nothing runs on a device.
+      - name: Build the libraries for iOS devices
         run: |
           for scheme in ContentEngine ContentEngineSQLite ContentEngineXLSX; do
             xcodebuild -scheme "$scheme" -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios" build -quiet

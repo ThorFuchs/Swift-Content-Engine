@@ -42,6 +42,8 @@ public struct SheetOrigin: Sendable, Hashable, CustomStringConvertible {
 
 /// Where something came from: the source, and the place in it.
 public struct ContentOrigin: Sendable, Hashable, CustomStringConvertible {
+    /// A `switch` needs `@unknown default`, because later versions can add kinds of places.
+    @nonexhaustive
     public enum Place: Sendable, Hashable, CustomStringConvertible {
         /// A file with the line and item index, where the format provides them.
         case file(ContentLocation)

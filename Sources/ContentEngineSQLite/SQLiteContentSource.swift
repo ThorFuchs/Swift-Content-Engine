@@ -43,6 +43,10 @@ public struct SQLiteContentSource: SnapshotSource {
     /// and call only the functions that `revision` and `queries` declare.
     ///
     /// - Parameters:
+    ///   - id: The name of the source, unique within the client.
+    ///   - path: The database file.
+    ///   - revision: The statement that names the state of the database.
+    ///   - queries: One for each file of records.
     ///   - mode: Use `.immutable` only for a sealed file that nothing writes any more. SQLite does not lock it.
     ///   - maxInstructions: SQLite virtual-machine instructions for one capture.
     public init(id: SourceID, path: String, mode: SQLiteSourceMode = .live, revision: RevisionQuery, queries: [RecordQuery],

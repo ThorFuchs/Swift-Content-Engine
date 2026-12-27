@@ -14,6 +14,7 @@ import Testing
         #expect(Set(first.files.map(\.path)) == ["a.txt", "dir/b.txt"])
         #expect(first.revision == second.revision && first.revision.hasPrefix("sha256:"))
         #expect(try FileSource.revision(of: first.files.reversed()) == first.revision)
+        #expect(try FileSource.revision(of: one.url) == first.revision)
         try two.write(["a.txt": "3"])
         #expect(try await FileSource(id: "two", directory: two.url).capture(limits: CaptureLimits()).revision != first.revision)
         // Moving a byte from the content to the path is another state.

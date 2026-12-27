@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+Preparation for 1.0.
+
+- All three products have DocC documentation, with articles about combining sources, following changes, reading another app's database and writing a source.
+- `FileSource.revision(of:limits:)` computes the revision of a directory in one step.
+- The tests also run on an iPhone simulator.
+
+Breaking:
+
+- The public enums, such as `ContentOrigin.Place` and `ContentEngineError.Stage`, are `@nonexhaustive`, so that later versions can add cases. A `switch` over them needs `@unknown default`.
+- `SourceFile.init(path:bytes:records:)` is gone. Pass `origins: records.map(ContentOrigin.Place.record)` instead.
+
 ## 0.3.0
 
 Excel as a source, in the new product `ContentEngineXLSX`.

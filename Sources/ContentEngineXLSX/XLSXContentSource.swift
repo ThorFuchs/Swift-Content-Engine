@@ -20,7 +20,7 @@ public struct XLSXContentSource: SnapshotSource {
         self.id = id; self.tables = tables; self.workbook = workbook
     }
 
-    /// The revision that a capture of this workbook has, for example for a ``ContentEngine/ContentRelease``. It depends
+    /// The revision that a capture of this workbook has, for example for a `ContentRelease`. It depends
     /// on the bytes and the name of the file.
     public static func revision(of workbook: URL, limits: CaptureLimits = CaptureLimits()) throws -> String {
         try FileSource.revision(of: [copy(workbook, limits)])

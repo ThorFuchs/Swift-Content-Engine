@@ -44,11 +44,6 @@ public struct SourceFile: Sendable, Hashable {
     /// A file that exists as such in the source.
     public init(path: String, bytes: [UInt8]) { self.init(path: path, bytes: bytes, origins: nil) }
 
-    /// A file made from database rows.
-    public init(path: String, bytes: [UInt8], records: [RecordOrigin]) {
-        self.init(path: path, bytes: bytes, origins: records.map(ContentOrigin.Place.record))
-    }
-
     /// A generated file with a place for each item.
     public init(path: String, bytes: [UInt8], origins: [ContentOrigin.Place]?) {
         self.path = path; self.bytes = bytes; self.origins = origins

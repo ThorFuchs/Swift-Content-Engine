@@ -43,7 +43,7 @@ import Testing
         let magazine = try await Magazine()
         try await magazine.commit("db1", ["DELETE FROM authors"])
         let state = try await magazine.databaseSource().capture(limits: CaptureLimits())
-        #expect(state.files == [SourceFile(path: "records/authors.json", bytes: Array("[]\n".utf8), records: [])])
+        #expect(state.files == [SourceFile(path: "records/authors.json", bytes: Array("[]\n".utf8), origins: [])])
     }
 
     @Test("an unreadable or repeated key is refused", arguments: [

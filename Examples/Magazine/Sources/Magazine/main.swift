@@ -32,8 +32,8 @@ struct Producer {
     }
 
     func announce(export: String, databaseRevision: String) throws {
-        let files = try FileSource.copy(root.appendingPathComponent("exports").appendingPathComponent(export))
-        try ContentRelease(name: export, revisions: ["files": try FileSource.revision(of: files), "database": databaseRevision]).write(to: release)
+        let directory = root.appendingPathComponent("exports").appendingPathComponent(export)
+        try ContentRelease(name: export, revisions: ["files": try FileSource.revision(of: directory), "database": databaseRevision]).write(to: release)
     }
 }
 

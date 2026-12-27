@@ -71,7 +71,7 @@ final class Magazine: Sendable {
 
     /// Says that the files as they are now belong to this database revision.
     func announce(_ databaseRevision: String) throws {
-        let revision = try FileSource.revision(of: FileSource.copy(files))
+        let revision = try FileSource.revision(of: files)
         pairs.withLock { $0[revision] = databaseRevision }
     }
 

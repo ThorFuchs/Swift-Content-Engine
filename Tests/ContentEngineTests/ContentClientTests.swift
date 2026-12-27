@@ -146,7 +146,7 @@ import Testing
         let client = try ContentClient(sources: [
             ScriptedSource("files") { _ in SourceState(revision: "r", files: [Notes.manifest, Notes.schema]) },
             ScriptedSource("rows") { _ in
-                SourceState(revision: "r", files: [SourceFile(path: "notes.json", bytes: Notes.file("n").bytes, records: [RecordOrigin(table: "t", key: [])])])
+                SourceState(revision: "r", files: [SourceFile(path: "notes.json", bytes: Notes.file("n").bytes, origins: [.record(RecordOrigin(table: "t", key: []))])])
             },
         ], revisionCheck: { _ in })
         let files = try await client.refresh().files
@@ -214,7 +214,7 @@ import Testing
     func limits(_ limits: CaptureLimits) async throws {
         let sources = ["a", "b"].map { name in
             ScriptedSource(SourceID(name)) { _ in
-                SourceState(revision: "r", files: [SourceFile(path: name, bytes: [1], records: [RecordOrigin(table: "t", key: [])])])
+                SourceState(revision: "r", files: [SourceFile(path: name, bytes: [1], origins: [.record(RecordOrigin(table: "t", key: []))])])
             }
         }
         let client = try ContentClient(sources: sources, limits: limits, revisionCheck: { _ in })
