@@ -172,7 +172,8 @@ private let invalid = SourceState(revision: "broken", files: [Notes.manifest, No
         live.clock.fire()
         await live.clock.requests.count(6)
         #expect(await live.clock.requests.values == [60, 1, 2, 3, 3, 60].map { .seconds($0) })
-        #expect(try await live.states.values.last?.publication?.noteIDs == ["b"])
+        // The reader may not have got this state yet, but the object has it before it asks for the next timer.
+        #expect(try live.content.state?.publication?.noteIDs == ["b"])
         await live.finish()
     }
 
