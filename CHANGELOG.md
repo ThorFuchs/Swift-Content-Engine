@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 Excel as a source, in the new product `ContentEngineXLSX`.
 
@@ -15,6 +15,8 @@ Live content.
 - A refresh that finds the same files keeps the snapshot and validates nothing again.
 
 `ContentEngineSQLite` now also links `SQLiteSwiftModels` from Swift-SQLite.
+
+Nothing breaks for code that uses 0.2.0. New requirement: Swift-XLSX 0.1.0. Swift-SQLite 1.8.0 and Swift-Content-Collections 1.1.1 as before.
 
 ## 0.2.0
 
