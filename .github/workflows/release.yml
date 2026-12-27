@@ -33,8 +33,8 @@ jobs:
         run: |
           set -euo pipefail
           version=$(tr -d '[:space:]' < VERSION)
-          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error file=VERSION::'$version' is not a version such as 0.1.0"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]; then
+            echo "::error file=VERSION::'$version' is not a version such as 1.0.0 or 1.0.0-rc.1"
             exit 1
           fi
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$version" > /dev/null 2>&1; then
@@ -46,4 +46,7 @@ jobs:
             echo "::error file=CHANGELOG.md::There is no section for $version"
             exit 1
           fi
-          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --notes-file "$RUNNER_TEMP/notes.md"
+          # A candidate is a prerelease, so it does not become the latest release.
+          kind=()
+          if [[ "$version" == *-rc.* ]]; then kind=(--prerelease); fi
+          gh release create "$version" "${kind[@]}" --target "$GITHUB_SHA" --title "$version" --notes-file "$RUNNER_TEMP/notes.md"

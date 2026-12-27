@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.1
+
+Release candidate for 1.0. The API and the behavior are the same as in 0.4.0.
+
+- Only apps should try a candidate. SwiftPM picks it if a requirement names one, such as `from: "1.0.0-rc.1"`.
+- `ContentEngineXLSX` uses Swift-XLSX, which is below 1.0. No type of it is part of the public API.
+
 ## 0.4.0
 
 Preparation for 1.0.
