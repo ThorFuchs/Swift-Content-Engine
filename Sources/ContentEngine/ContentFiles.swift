@@ -19,6 +19,12 @@ public struct ContentFiles: ContentFileTree {
         try? tree.readFile(at: path.split(separator: "/", omittingEmptySubsequences: false).map(String.init), maximum: .max)
     }
 
+    /// Compares paths by their bytes, because two Unicode spellings of a path are equal as Swift strings.
+    func hasSameContent(as other: ContentFiles) -> Bool {
+        paths.count == other.paths.count
+            && zip(paths, other.paths).allSatisfy { $0.utf8.elementsEqual($1.utf8) && self[$0] == other[$1] }
+    }
+
     public func entries(inDirectory path: [String], maximumEntries: Int) throws -> [ContentFileTreeEntry] {
         try tree.entries(inDirectory: path, maximumEntries: maximumEntries)
     }

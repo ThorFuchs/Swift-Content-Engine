@@ -33,9 +33,9 @@ public struct SQLiteContentSource: SnapshotSource {
 
     public let id: SourceID
     private let access: Access
-    private let revision: RevisionQuery
+    let revision: RevisionQuery
     private let queries: [RecordQuery]
-    private let maxInstructions: Int
+    let maxInstructions: Int
     /// Runs inside the read transaction, after its first statement. For tests of concurrent commits.
     var afterFirstRead: (@Sendable () -> Void)?
 

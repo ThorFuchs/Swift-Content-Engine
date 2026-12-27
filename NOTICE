@@ -5,6 +5,7 @@ This product contains code from Swift Content Collections (Apache-2.0),
 https://github.com/ThorFuchs/Swift-Content-Collections, Examples/SQLite/Sources/SQLiteContent,
 commit b6562873b2de949a94735323ec0b196b26134ed4. The affected files name their origin and what was changed:
 
+  Sources/ContentEngine/LiveContent.swift (from Examples/LiveReader, commit e9a2af5b602d2c3d1587af03175408d287f2e111)
   Sources/ContentEngine/PathSet.swift
   Sources/ContentEngineSQLite/RecordQuery.swift
   Sources/ContentEngineSQLite/SQLiteContentSource.swift

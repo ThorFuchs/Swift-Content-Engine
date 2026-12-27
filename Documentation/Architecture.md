@@ -17,7 +17,7 @@ flowchart LR
 1. **Capture** every source, one after the other. Each has closed its files or its transaction before the next one starts.
 2. **Check the revisions** with the rule of the app.
 3. **Merge** the files. The paths are checked before one of them becomes a dictionary key.
-4. **Load** once with `ContentStore.reload(files:)`. After that, the snapshot and its origins become current together.
+4. **Load** once with `ContentStore.reload(files:)`. If all files are the same as in the current publication, its snapshot is kept instead. After that, the snapshot and its origins become current together.
 
 These steps are one unit. `ContentClient` is an actor, but that alone would let a second refresh enter while the first one awaits a capture. So every refresh waits for the end of the one before. The client owns its `ContentStore`, and nobody else can reload it.
 
@@ -30,6 +30,18 @@ A cancelled or failed unit publishes nothing. Cancelling a refresh that is still
 The contract has no writing, browsing or credentials. A source that cannot offer a fixed state with a revision does not fit it. Data that is large or changes all the time should be queried directly instead.
 
 Timeouts work by cancellation. A source that ignores cancellation delays the refresh, but its late state is refused. A load that has already published when its timeout ends counts as a success.
+
+## Live content
+
+`LiveContent` decides when to refresh; what a refresh reads and accepts stays with the client. A signal is only a reason to look and carries no state. All signals that arrive during a refresh become one further refresh, because the running one may have read too early.
+
+`run()` owns all work: following the signals, the timer and the refreshes. It ends with its task and leaves nothing running. A signal that throws leads to a refresh and is followed again after the same growing delay as a failed refresh.
+
+A state always contains the last valid publication and, if the newest refresh failed, its error. So a consumer that is too slow can skip states without missing something that still matters.
+
+`SQLiteContentSource.changes(in:)` compares the revision before it signals. A commit that forgets to change the revision is not signalled. The next refresh finds it, because it compares the files and not the revisions.
+
+The control flow comes from `Examples/LiveReader` in Content Collections.
 
 ## Releases
 
@@ -56,4 +68,5 @@ Content Collections quotes values in some messages, such as the ID of a dangling
 - A publication keeps the bytes of all its files in memory.
 - Names that start with a dot are left out. Symbolic links and special files are refused.
 - Content Collections has no public digest. `ContentEngine` therefore contains a small SHA-256 instead of depending on Swift-JSON directly.
-- There is no observation of changes, no writing and no source for key-value stores or HTTP yet.
+- The engine watches no directory. An app reports file changes with `LiveContent.check()` or relies on the timer.
+- There is no writing and no source for key-value stores or HTTP yet.
