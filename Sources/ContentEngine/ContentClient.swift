@@ -36,6 +36,10 @@ public actor ContentClient {
     /// Creates a client whose configuration is a manifest that one of the sources supplies.
     ///
     /// - Parameters:
+    ///   - sources: At least one, each with a name of its own.
+    ///   - manifest: The path of the manifest among the merged files.
+    ///   - formats: The formats that the manifest may name.
+    ///   - limits: The bounds for each capture and for all sources together.
     ///   - revisionCheck: Decides whether the captured revisions belong together. Required for more than one source.
     ///   - loadTimeout: Wall-clock time for validating the merged files, at most one day.
     public init(sources: [any SnapshotSource], manifest: String = "content.json", formats: ContentFormatRegistry = .standard,

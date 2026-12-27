@@ -39,6 +39,7 @@ public struct ContentRelease: Sendable, Hashable {
 }
 
 /// Why a release was not accepted. The app finds it in ``ContentEngineError/revisionError``.
+@nonexhaustive
 public enum ContentReleaseError: Error, Sendable, Hashable, CustomStringConvertible {
     /// The release file is missing, too large or not valid.
     case unreadable

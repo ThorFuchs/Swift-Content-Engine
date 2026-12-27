@@ -6,6 +6,7 @@ import XLSX
 
 /// One column of a ``SheetTable``: its header in the sheet, the member it becomes and the only cells it accepts.
 public struct SheetColumn: Sendable, Hashable {
+    @nonexhaustive
     public enum Kind: Sendable, Hashable {
         /// A text cell, kept as it is. A number is refused: `0017` typed as a number is stored as `17`.
         case text
@@ -21,6 +22,7 @@ public struct SheetColumn: Sendable, Hashable {
     }
 
     /// What a record contains where the cell is blank.
+    @nonexhaustive
     public enum BlankRule: Sendable, Hashable { case null, omit }
 
     /// The text in the header row, compared exactly.
@@ -33,7 +35,7 @@ public struct SheetColumn: Sendable, Hashable {
     /// nothing is calculated here. A formula without a stored result is always refused.
     public let acceptsFormulas: Bool
 
-    /// - Parameter name: The member of the record. Nil for the same name as the header.
+    /// A column whose member has the name `name`, or that of the header if it is nil.
     public init(_ header: String, as name: String? = nil, _ kind: Kind, ifBlank: BlankRule = .null, acceptsFormulas: Bool = false) {
         self.header = header; self.name = name ?? header; self.kind = kind
         self.ifBlank = ifBlank; self.acceptsFormulas = acceptsFormulas

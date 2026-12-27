@@ -9,7 +9,7 @@ import Foundation
 /// **A directory is not a transaction.** If something writes while the copy is made, the copy can mix two states and
 /// gets a revision that no one published. Two ways are safe: point the source at an export that is never changed after
 /// it was written, and switch to the next export as a whole; or let the ``RevisionCheck`` compare the revision with one
-/// that the producer computed with ``revision(of:)``.
+/// that the producer computed with ``revision(of:limits:)``.
 ///
 /// Entries whose name starts with a dot are left out, as Content Collections' patterns do. A symbolic link or special
 /// file rejects the capture, because leaving it out would lose content silently.
@@ -29,7 +29,12 @@ public struct FileSource: SnapshotSource {
         return SourceState(revision: try Self.revision(of: files), files: files)
     }
 
-    /// Copies the files without a revision, for example to describe an export when it is written.
+    /// The revision that a capture of this directory has, for example to announce an export in a ``ContentRelease``.
+    public static func revision(of directory: URL, limits: CaptureLimits = CaptureLimits()) throws -> String {
+        try revision(of: copy(directory, limits: limits))
+    }
+
+    /// Copies the files without a revision.
     public static func copy(_ root: URL, limits: CaptureLimits = CaptureLimits()) throws -> [SourceFile] {
         var files: [SourceFile] = []
         var pending = [(url: root, path: "")]

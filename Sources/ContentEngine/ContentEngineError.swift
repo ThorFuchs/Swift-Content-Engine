@@ -48,6 +48,7 @@ public struct ContentProblem: Sendable, Hashable, CustomStringConvertible {
 /// A refresh that published nothing. The previous publication is still current.
 public struct ContentEngineError: Error, Sendable, CustomStringConvertible {
     /// The step that failed. The steps run in this order.
+    @nonexhaustive
     public enum Stage: String, Sendable, Hashable {
         /// The client was set up incorrectly.
         case configuration

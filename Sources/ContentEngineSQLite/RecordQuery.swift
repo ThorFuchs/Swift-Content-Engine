@@ -10,6 +10,7 @@ import SQLiteSwift
 
 /// One column of a record query: the member it becomes and the only storage class it accepts.
 public struct RecordColumn: Sendable, Hashable {
+    @nonexhaustive
     public enum Kind: Sendable, Hashable {
         /// INTEGER, kept exactly over the whole `Int64` range.
         case integer
@@ -22,6 +23,7 @@ public struct RecordColumn: Sendable, Hashable {
     }
 
     /// What a record contains where SQL has NULL.
+    @nonexhaustive
     public enum NullRule: Sendable, Hashable { case null, omit }
 
     public let name: String
@@ -107,7 +109,7 @@ public struct RecordQuery: Sendable {
             guard output.count <= maxBytes - 3 else { throw error(.limitExceeded, "the records exceed the limit for all bytes", origin) }
             origins.append(origin)
         }
-        return SourceFile(path: file, bytes: output + Array((rows.isEmpty ? "]\n" : "\n]\n").utf8), records: origins)
+        return SourceFile(path: file, bytes: output + Array((rows.isEmpty ? "]\n" : "\n]\n").utf8), origins: origins.map(ContentOrigin.Place.record))
     }
 
     private func origin(of row: SQLiteRawRow, at positions: [Int], index: Int) throws(CaptureError) -> RecordOrigin {

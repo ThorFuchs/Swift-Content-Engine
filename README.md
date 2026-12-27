@@ -108,7 +108,7 @@ The timer checks 60 seconds after the last success, see `RefreshPolicy`. A check
 `FileSource` copies all files into memory and computes the revision from the copied bytes. If something writes to the directory meanwhile, the copy can mix two states. The safe way is an export that never changes after it was written:
 
 1. Write the export into a new directory.
-2. Compute its revision with `FileSource.revision(of:)`.
+2. Compute its revision with `FileSource.revision(of: directory)`.
 3. Write a `ContentRelease` with the name of the export, its revision and the database revision. `write(to:)` replaces the file atomically.
 4. Let the source follow the release file, and pass `ContentRelease.check(at:)` as `revisionCheck`.
 
@@ -122,9 +122,10 @@ swift run --package-path Examples/Workbook    # posts as files, authors from Exc
 swift run --package-path Examples/FilesOnly   # one directory, no SQLite
 swift test
 bash Scripts/check-files-only.sh              # clients link only what they use
+bash Scripts/build-docs.sh docs-out           # the DocC archives of the three products
 ```
 
-Requires Swift 6.4, macOS 15 or iOS 18, or Linux. On Linux, `ContentEngineXLSX` needs `zlib1g-dev`. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits.
+Requires Swift 6.4, macOS 15 or iOS 18, or Linux. On Linux, `ContentEngineXLSX` needs `zlib1g-dev`. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits. The DocC articles in `Sources` show how to combine sources, follow changes, read another app's database and write a source of your own.
 
 To release, merge a pull request that changes `VERSION` and adds the section to `CHANGELOG.md`. The workflow *Release* then creates the tag and the GitHub release. Tags are never moved or deleted.
 

@@ -10,7 +10,7 @@ extension SQLiteContentSource {
     /// cost nothing.
     ///
     /// Writes with raw SQL, through another store or by another process are not seen. Call `store.requestResync()`
-    /// or ``ContentEngine/LiveContent/check()`` after them, or leave them to the timer of ``ContentEngine/RefreshPolicy``.
+    /// or `LiveContent.check()` after them, or leave them to the timer of `RefreshPolicy`.
     /// The signal ends when the store is closed.
     public func changes(in store: SQLiteModelStore, timeout: Duration = .seconds(30)) -> ContentSignal {
         let limits = SQLiteOperationLimits(timeout: timeout, maxInstructions: maxInstructions)
