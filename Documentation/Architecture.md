@@ -6,6 +6,7 @@ Swift Content Engine sits above Swift Content Collections. Content Collections o
 flowchart LR
     F["FileSource"] --> S["SourceState: revision, files, record origins"]
     D["SQLiteContentSource"] --> S
+    X["XLSXContentSource"] --> S
     S --> R["revisionCheck of the app"]
     R --> M["merge: paths and limits"]
     M --> L["ContentStore.reload(files:)"]
@@ -25,7 +26,7 @@ A cancelled or failed unit publishes nothing. Cancelling a refresh that is still
 
 ## Source contract
 
-`SnapshotSource` has one method, `capture(limits:)`. Its result is plain memory: a revision and a list of files with path and bytes. Generated files also carry one origin per item, which turns the item index in `ContentEntry.location` into a table and key. A spreadsheet row (`SheetOrigin`) is possible as well; no source for spreadsheets exists yet.
+`SnapshotSource` has one method, `capture(limits:)`. Its result is plain memory: a revision and a list of files with path and bytes. Generated files also carry one origin per item, which turns the item index in `ContentEntry.location` into a table and key. For a workbook it is the sheet and row (`SheetOrigin`).
 
 The contract has no writing, browsing or credentials. A source that cannot offer a fixed state with a revision does not fit it. Data that is large or changes all the time should be queried directly instead.
 
@@ -56,6 +57,12 @@ The capture started as a copy of `Examples/SQLite` in Content Collections. Diffe
 - It returns files instead of a finished `ContentMemoryFileTree`, whose files cannot be taken out again.
 - Every query names its table and key, and two rows with the same key are refused.
 - Files stored as BLOBs and files supplied by the host are left out. Files come from other sources.
+
+## Excel
+
+`XLSXContentSource` copies the workbook into memory and computes the revision from the bytes. Swift-XLSX reads all of it or refuses it. The declared columns then decide what is accepted, and nothing is converted silently. The tables are found by the name of their sheet and their headers and not as Excel tables, because Numbers drops those when it exports.
+
+Swift-XLSX is below 1.0, so none of its types appear in the public API. `FileSource` and `XLSXContentSource` can read the same directory: a workbook that lies beside the content is then also part of `ContentPublication.files`.
 
 ## Errors
 

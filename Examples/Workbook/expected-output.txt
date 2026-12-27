@@ -1,0 +1,5 @@
+snapshots -> bo  excel: authors.xlsx["Authors", row 3]
+tables -> ann  excel: authors.xlsx["Authors", row 2]
+
+refused: content refresh failed (capture)
+  - excel: authors.xlsx["Broken", cell B3]: decode: the cell contains an error value (at /name)

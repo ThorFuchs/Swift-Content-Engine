@@ -8,6 +8,7 @@ let package = Package(
     products: [
         .library(name: "ContentEngine", targets: ["ContentEngine"]),
         .library(name: "ContentEngineSQLite", targets: ["ContentEngineSQLite"]),
+        .library(name: "ContentEngineXLSX", targets: ["ContentEngineXLSX"]),
     ],
     dependencies: [
         .package(url: "https://github.com/ThorFuchs/Swift-Content-Collections.git", from: "1.1.1", traits: []),
@@ -15,6 +16,7 @@ let package = Package(
         .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.0"),
         // Without the trait `SwiftJSON`, which this package does not need.
         .package(url: "https://github.com/ThorFuchs/Swift-SQLite.git", from: "1.8.0"),
+        .package(url: "https://github.com/ThorFuchs/Swift-XLSX.git", from: "0.1.0"),
     ],
     targets: [
         .target(name: "ContentEngine", dependencies: [
@@ -26,6 +28,12 @@ let package = Package(
             .product(name: "JSON", package: "Swift-JSON"),
             .product(name: "SQLiteSwift", package: "Swift-SQLite"),
             .product(name: "SQLiteSwiftModels", package: "Swift-SQLite"),
+        ]),
+        .target(name: "ContentEngineXLSX", dependencies: [
+            "ContentEngine",
+            .product(name: "ContentCollections", package: "Swift-Content-Collections"),
+            .product(name: "JSON", package: "Swift-JSON"),
+            .product(name: "XLSX", package: "Swift-XLSX"),
         ]),
         .testTarget(name: "ContentEngineTests", dependencies: [
             "ContentEngine",
@@ -39,6 +47,10 @@ let package = Package(
             .product(name: "SQLiteSwift", package: "Swift-SQLite"),
             .product(name: "SQLiteSwiftModels", package: "Swift-SQLite"),
         ]),
+        .testTarget(name: "ContentEngineXLSXTests", dependencies: [
+            "ContentEngine", "ContentEngineXLSX",
+            .product(name: "ContentCollections", package: "Swift-Content-Collections"),
+        ], resources: [.copy("Fixtures")]),
     ],
     swiftLanguageModes: [.v6]
 )

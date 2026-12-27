@@ -1,6 +1,6 @@
 # Swift Content Engine
 
-Loads content from several sources into one validated snapshot. The first version reads Markdown and other files from a directory and rows from a SQLite database, checks that both belong together, and publishes them as one [`ContentSnapshot`](https://github.com/ThorFuchs/Swift-Content-Collections). Every entry leads back to its file and line, or to its table and key.
+Loads content from several sources into one validated snapshot. It reads Markdown and other files from a directory, rows from a SQLite database and tables from an Excel workbook, checks that they belong together, and publishes them as one [`ContentSnapshot`](https://github.com/ThorFuchs/Swift-Content-Collections). Every entry leads back to its file and line, its table and key, or its sheet and row.
 
 **Status:** before 1.0. The API can still change in a minor version, see the [changelog](CHANGELOG.md).
 
@@ -12,8 +12,9 @@ Loads content from several sources into one validated snapshot. The first versio
 |---|---|---|
 | `ContentEngine` | client, live refresh, source contract, merging, publication, origins, file source | Content Collections |
 | `ContentEngineSQLite` | SQLite source and its change signal | `ContentEngine`, Swift-SQLite, Swift-JSON |
+| `ContentEngineXLSX` | Excel source | `ContentEngine`, Swift-XLSX, Swift-JSON |
 
-An app that uses only `ContentEngine` links no SQLite. SwiftPM still downloads Swift-SQLite, because it belongs to the package graph.
+An app links only the products it uses. SwiftPM still downloads all packages of the graph.
 
 ## Use
 
@@ -44,6 +45,32 @@ The project's manifest, `content.json`, comes from one of the sources. It declar
 
 If a refresh fails or is cancelled, `client.current` stays as it was. The error names the source and the file and line, or the table and key. It contains no other values and no absolute paths.
 
+## Excel
+
+```swift
+XLSXContentSource(id: "excel", workbook: workbookURL, tables: [
+    SheetTable(file: "records/authors.json", sheet: "Authors", columns: [
+        SheetColumn("Slug", as: "slug", .text),
+        SheetColumn("Born", as: "born", .date, ifBlank: .omit),
+        SheetColumn("Fee", as: "fee", .roundedNumber),
+    ]),
+])
+```
+
+The first row holds the headers, unless `headerRow` says otherwise. What a cell contains must match its column:
+
+| In the sheet | Result |
+|---|---|
+| `0017` typed as a number | refused in a `.text` column, because the file only contains `17` |
+| `68.4`, stored by Excel as `68.400000000000006` | `.number` keeps the stored digits, `.roundedNumber` gives `68.4` |
+| Date | `.date` gives ISO 8601 text such as `2026-12-26` |
+| Formula | refused, unless the column has `acceptsFormulas: true`; then the stored result counts |
+| Error value such as `#N/A`, merged cells | refused |
+| Column that is not declared | ignored |
+| Row in which every declared column is blank | no record; with `endsAtBlankRow: true` the table ends there |
+
+Apple Numbers changes content when it exports: `#N/A` becomes the number 0. The engine cannot notice that.
+
 ## Stay current
 
 `LiveContent` refreshes the client when something gives a reason, and hands out each new state:
@@ -62,7 +89,7 @@ for await state in live.states() {
 |---|---|
 | Commit through this `SQLiteModelStore` that changes the revision | `changes(in:)` |
 | Raw SQL, another store or another process | `modelStore.requestResync()` or `live.check()`, otherwise the timer |
-| File or release file | `live.check()`, for example from a file watcher of the app, otherwise the timer |
+| File, workbook or release file | `live.check()`, for example from a file watcher of the app, otherwise the timer |
 
 The timer checks 60 seconds after the last success, see `RefreshPolicy`. A check reads the sources again but validates only if a file differs. Changes that follow each other quickly are published together. The engine itself watches no directory.
 
@@ -91,12 +118,13 @@ The timer checks 60 seconds after the last success, see `RefreshPolicy`. A check
 
 ```bash
 swift run --package-path Examples/Magazine    # posts as files, authors as rows, and what gets refused
+swift run --package-path Examples/Workbook    # posts as files, authors from Excel, and a broken cell
 swift run --package-path Examples/FilesOnly   # one directory, no SQLite
 swift test
-bash Scripts/check-files-only.sh              # the files-only client links no SQLite
+bash Scripts/check-files-only.sh              # clients link only what they use
 ```
 
-Requires Swift 6.4, macOS 15 or iOS 18, or Linux. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits.
+Requires Swift 6.4, macOS 15 or iOS 18, or Linux. On Linux, `ContentEngineXLSX` needs `zlib1g-dev`. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits.
 
 To release, merge a pull request that changes `VERSION` and adds the section to `CHANGELOG.md`. The workflow *Release* then creates the tag and the GitHub release. Tags are never moved or deleted.
 

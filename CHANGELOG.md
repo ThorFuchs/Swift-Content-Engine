@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Excel as a source, in the new product `ContentEngineXLSX`.
+
+- `XLSXContentSource` reads tables of an `.xlsx` workbook. Every record leads back to its sheet and row, and a refused cell is named.
+- Numbers keep the digits of the file; `SheetColumn.Kind.roundedNumber` rounds to the 15 digits that Excel shows. Formulas are refused unless a column accepts stored results.
+- An app that does not use the product links no Excel code. On Linux the product needs `zlib1g-dev`.
+
 Live content.
 
 - `LiveContent` keeps a `ContentClient` current. It refreshes after signals, repeats failed refreshes with a growing delay, checks again after `RefreshPolicy.maximumAge`, and hands out every new state as an asynchronous sequence.
