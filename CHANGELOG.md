@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 Preparation for 1.0.
 
@@ -12,6 +12,8 @@ Breaking:
 
 - The public enums, such as `ContentOrigin.Place` and `ContentEngineError.Stage`, are `@nonexhaustive`, so that later versions can add cases. A `switch` over them needs `@unknown default`.
 - `SourceFile.init(path:bytes:records:)` is gone. Pass `origins: records.map(ContentOrigin.Place.record)` instead.
+
+The requirements are the same as for 0.3.0.
 
 ## 0.3.0
 
