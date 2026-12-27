@@ -5,7 +5,7 @@ Loads content from several sources into one validated snapshot. The first versio
 **Status:** before 1.0. The API can still change in a minor version, see the [changelog](CHANGELOG.md).
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Content-Engine.git", from: "0.1.0")
+.package(url: "https://github.com/ThorFuchs/Swift-Content-Engine.git", from: "0.2.0")
 ```
 
 | Product | Contains | Links |
