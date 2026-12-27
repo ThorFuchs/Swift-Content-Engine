@@ -2,10 +2,10 @@
 
 Loads content from several sources into one validated snapshot. It reads Markdown and other files from a directory, rows from a SQLite database and tables from an Excel workbook, checks that they belong together, and publishes them as one [`ContentSnapshot`](https://github.com/ThorFuchs/Swift-Content-Collections). Every entry leads back to its file and line, its table and key, or its sheet and row.
 
-**Status:** release candidate for 1.0. The API stays as it is, unless an app that tries the candidate finds a mistake in it. From 1.0 on, only a new major version breaks code. The public enums can get new cases, so a `switch` needs `@unknown default`. SwiftPM picks a candidate only if the requirement names one; the newest stable version is 0.4.0. See the [changelog](CHANGELOG.md).
+**Status:** stable. Only a new major version breaks code. The public enums can get new cases, so a `switch` needs `@unknown default`. See the [changelog](CHANGELOG.md).
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Content-Engine.git", from: "1.0.0-rc.1")
+.package(url: "https://github.com/ThorFuchs/Swift-Content-Engine.git", from: "1.0.0")
 ```
 
 | Product | Contains | Links |

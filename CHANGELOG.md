@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+The first stable version. From now on only a new major version breaks code. The API and the behavior are the same as in 1.0.0-rc.1 and 0.4.0.
+
+- The public enums can get new cases in a minor version, so a `switch` needs `@unknown default`.
+- `ContentEngineXLSX` uses Swift-XLSX, which is below 1.0. No type of it is part of the public API.
+
 ## 1.0.0-rc.1
 
 Release candidate for 1.0. The API and the behavior are the same as in 0.4.0.
