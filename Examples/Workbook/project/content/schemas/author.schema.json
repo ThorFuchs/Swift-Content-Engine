@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["slug", "name", "fee"],
+  "properties": {
+    "slug": { "type": "string" },
+    "name": { "type": "string", "minLength": 1 },
+    "born": { "type": "string" },
+    "fee": { "type": "number", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

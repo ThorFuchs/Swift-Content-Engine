@@ -56,12 +56,30 @@
       }
     },
     {
+      "identity" : "swift-xlsx",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-XLSX.git",
+      "state" : {
+        "revision" : "6ea80f7626b14ccf06cccbba1c53bd021c45dbf4",
+        "version" : "0.1.0"
+      }
+    },
+    {
       "identity" : "swift-yaml",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ThorFuchs/Swift-YAML.git",
       "state" : {
         "revision" : "587a17f153d8f6d67e5186c5e2e762471bf78cde",
         "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-zip",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-ZIP.git",
+      "state" : {
+        "revision" : "e0f94f5815800fbe7d2c08f11c396833b0218117",
+        "version" : "0.1.0"
       }
     }
   ],

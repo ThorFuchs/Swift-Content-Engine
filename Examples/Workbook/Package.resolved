@@ -1,0 +1,87 @@
+{
+  "originHash" : "b5eb65336707dfa8ae8af32fedb588edb934754c0b61cecd7855efc8642d1cd8",
+  "pins" : [
+    {
+      "identity" : "swift-content-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-Content-Collections.git",
+      "state" : {
+        "revision" : "d7d94bd6aabaddf944bc76cf656f0ae44f38353d",
+        "version" : "1.2.0"
+      }
+    },
+    {
+      "identity" : "swift-csv",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-CSV.git",
+      "state" : {
+        "revision" : "176f888483e938f2d182a0c5c5741744afbc79fe",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-gfm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-GFM.git",
+      "state" : {
+        "revision" : "272810f16af6f53f5851d0f32e5062a05f27cf02",
+        "version" : "1.4.0"
+      }
+    },
+    {
+      "identity" : "swift-json",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-JSON.git",
+      "state" : {
+        "revision" : "9e7511b1bf9d2cf7ac2eeb66976d4d7f0a752612",
+        "version" : "2.1.0"
+      }
+    },
+    {
+      "identity" : "swift-sqlite",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-SQLite.git",
+      "state" : {
+        "revision" : "621dac8c14b22851e10bd6dd3e9a7ee6d3746868",
+        "version" : "1.9.0"
+      }
+    },
+    {
+      "identity" : "swift-toml",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-TOML.git",
+      "state" : {
+        "revision" : "5577765ee6fded20a28b31b0edb7564dbb80f6b6",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-xlsx",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-XLSX.git",
+      "state" : {
+        "revision" : "6ea80f7626b14ccf06cccbba1c53bd021c45dbf4",
+        "version" : "0.1.0"
+      }
+    },
+    {
+      "identity" : "swift-yaml",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-YAML.git",
+      "state" : {
+        "revision" : "587a17f153d8f6d67e5186c5e2e762471bf78cde",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-zip",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-ZIP.git",
+      "state" : {
+        "revision" : "e0f94f5815800fbe7d2c08f11c396833b0218117",
+        "version" : "0.1.0"
+      }
+    }
+  ],
+  "version" : 3
+}

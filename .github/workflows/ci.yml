@@ -42,10 +42,12 @@ jobs:
       - run: swift --version
       - name: Tests
         run: swift test --force-resolved-versions
-      - name: Files-only client links no SQLite
+      - name: Clients link only what they use
         run: bash Scripts/check-files-only.sh
       - name: Magazine example
         run: bash Scripts/check-magazine.sh
+      - name: Workbook example
+        run: bash Scripts/check-workbook.sh
 
   newest:
     # The lockfile keeps the oldest supported versions. An app gets the newest ones.
@@ -74,14 +76,16 @@ jobs:
       - run: swift --version
       - name: Tests
         run: swift test --force-resolved-versions
-      - name: Files-only client links no SQLite
+      - name: Clients link only what they use
         run: bash Scripts/check-files-only.sh
       - name: Magazine example
         run: bash Scripts/check-magazine.sh
+      - name: Workbook example
+        run: bash Scripts/check-workbook.sh
       # A build only. Nothing runs on a device or a simulator.
       - name: Build the libraries for iOS
         run: |
-          for scheme in ContentEngine ContentEngineSQLite; do
+          for scheme in ContentEngine ContentEngineSQLite ContentEngineXLSX; do
             xcodebuild -scheme "$scheme" -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios" build -quiet
           done
 
