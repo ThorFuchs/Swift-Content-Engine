@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ThorFuchs/Swift-Git.git",
       "state" : {
-        "revision" : "1cfcffa6e467110d3baf2101e4310c8a494cc575",
-        "version" : "0.1.0"
+        "revision" : "ca4f8853424237245e4d80c7bccd834b20483caa",
+        "version" : "0.2.0"
       }
     },
     {

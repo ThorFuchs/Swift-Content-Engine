@@ -20,9 +20,12 @@ import Testing
         let next = try await source.capture(limits: CaptureLimits())
         #expect(next.revision != state.revision)
         #expect(next.files[1].bytes == Array("not committed".utf8))
-        // The old commit stays what it was.
-        let old = try await GitContentSource(id: "git", repository: repository.url, commit: state.revision, directory: "site").capture(limits: CaptureLimits())
-        #expect(old.files == state.files)
+        // The old commit stays what it was, however it is named.
+        for name in [state.revision, String(state.revision.prefix(12)), "main~1"] {
+            let old = try await GitContentSource(id: "git", repository: repository.url, commit: name, directory: "site").capture(limits: CaptureLimits())
+            #expect(old.revision == state.revision)
+            #expect(old.files == state.files)
+        }
     }
 
     @Test("a client publishes a commit and keeps it if the next one is not valid")

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- `ContentEngineGit` requires Swift-Git 0.2. So `GitContentSource` accepts shortened commit names and expressions such as `main~1`, and reads repositories with `reftable` references. The API is the same as in 1.1.0.
+
 ## 1.1.0
 
 - New product `ContentEngineGit`: `GitContentSource` reads the files of a commit, a branch or a tag from a local Git repository, without a checkout and without the `git` program. It uses Swift-Git, which is below 1.0. No type of it is part of the public API.

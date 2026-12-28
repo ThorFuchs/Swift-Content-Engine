@@ -5,7 +5,7 @@ Loads content from several sources into one validated snapshot. It reads Markdow
 **Status:** stable. Only a new major version breaks code. The public enums can get new cases, so a `switch` needs `@unknown default`. See the [changelog](CHANGELOG.md).
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Content-Engine.git", from: "1.1.0")
+.package(url: "https://github.com/ThorFuchs/Swift-Content-Engine.git", from: "1.1.1")
 ```
 
 | Product | Contains | Links |
@@ -78,7 +78,7 @@ Apple Numbers changes content when it exports: `#N/A` becomes the number 0. The 
 GitContentSource(id: "git", repository: folder, commit: "main", directory: "site")
 ```
 
-Reads the committed files of a local repository, without a checkout and without the `git` program. The revision is the name of the commit, so the state is always consistent. Changes that are not committed are not visible. A symbolic link, a submodule or a file in Git LFS is refused, because its content would be missing. Repositories with `reftable` references are refused for now.
+Reads the committed files of a local repository, without a checkout and without the `git` program. The revision is the name of the commit, so the state is always consistent. Changes that are not committed are not visible. A symbolic link, a submodule or a file in Git LFS is refused, because its content would be missing. `commit` can also be a shortened name or an expression such as `main~1`. Repositories with `reftable` references work as well.
 
 ## Stay current
 

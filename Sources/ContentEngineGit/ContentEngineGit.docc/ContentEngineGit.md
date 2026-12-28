@@ -24,13 +24,14 @@ print(publication.revisions["git"]!)   // the full name of the commit
 ### Following a branch
 
 With a branch as `commit`, every refresh reads its newest commit. Nothing signals a new one: call `LiveContent.check()`
-when your app learns of it, or rely on the timer. Give the full name of a commit to stay with it.
+when your app learns of it, or rely on the timer. Give the full name of a commit to stay with it. An
+expression such as `main~1` moves with its branch.
 
 ### What is needed
 
 The `git` program is not. In the App Sandbox, the app needs access to the repository, and for a linked worktree also to
-the repository that it belongs to. Repositories with `reftable` references are refused for now. On Linux this product
-needs `zlib1g-dev`.
+the repository that it belongs to. Repositories with `reftable` references can be read as well. On Linux this
+product needs `zlib1g-dev`.
 
 ## Topics
 

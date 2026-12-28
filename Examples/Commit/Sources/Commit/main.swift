@@ -4,7 +4,7 @@ import Foundation
 
 // Loads the project beside this example as a commit contains it, whatever the working directory looks like.
 //
-//   swift run --package-path Examples/Commit Commit [COMMIT]      a branch, a tag or a full name; by default HEAD
+//   swift run --package-path Examples/Commit Commit [COMMIT]      a branch, a tag or the name of a commit; by default HEAD
 let repository = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../../..").standardizedFileURL
 let source = GitContentSource(id: "git", repository: repository, commit: CommandLine.arguments.dropFirst().first ?? "HEAD",
                               directory: "Examples/Commit/project")
