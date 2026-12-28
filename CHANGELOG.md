@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- New product `ContentEngineGit`: `GitContentSource` reads the files of a commit, a branch or a tag from a local Git repository, without a checkout and without the `git` program. It uses Swift-Git, which is below 1.0. No type of it is part of the public API.
+
 ## 1.0.0
 
 The first stable version. From now on only a new major version breaks code. The API and the behavior are the same as in 1.0.0-rc.1 and 0.4.0.

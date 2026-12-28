@@ -7,6 +7,7 @@ let package = Package(
     platforms: [.macOS(.v15), .iOS(.v18)],
     products: [
         .library(name: "ContentEngine", targets: ["ContentEngine"]),
+        .library(name: "ContentEngineGit", targets: ["ContentEngineGit"]),
         .library(name: "ContentEngineSQLite", targets: ["ContentEngineSQLite"]),
         .library(name: "ContentEngineXLSX", targets: ["ContentEngineXLSX"]),
     ],
@@ -16,11 +17,18 @@ let package = Package(
         .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.0"),
         // Without the trait `SwiftJSON`, which this package does not need.
         .package(url: "https://github.com/ThorFuchs/Swift-SQLite.git", from: "1.8.0"),
+        // Both are below 1.0, so their types stay out of the public API.
         .package(url: "https://github.com/ThorFuchs/Swift-XLSX.git", from: "0.1.0"),
+        .package(url: "https://github.com/ThorFuchs/Swift-Git.git", from: "0.1.0"),
     ],
     targets: [
         .target(name: "ContentEngine", dependencies: [
             .product(name: "ContentCollections", package: "Swift-Content-Collections"),
+        ]),
+        .target(name: "ContentEngineGit", dependencies: [
+            "ContentEngine",
+            .product(name: "ContentCollections", package: "Swift-Content-Collections"),
+            .product(name: "Git", package: "Swift-Git"),
         ]),
         .target(name: "ContentEngineSQLite", dependencies: [
             "ContentEngine",
@@ -37,6 +45,10 @@ let package = Package(
         ]),
         .testTarget(name: "ContentEngineTests", dependencies: [
             "ContentEngine",
+            .product(name: "ContentCollections", package: "Swift-Content-Collections"),
+        ]),
+        .testTarget(name: "ContentEngineGitTests", dependencies: [
+            "ContentEngine", "ContentEngineGit",
             .product(name: "ContentCollections", package: "Swift-Content-Collections"),
         ]),
         .testTarget(name: "ContentEngineSQLiteTests", dependencies: [

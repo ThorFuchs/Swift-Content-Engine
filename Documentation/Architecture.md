@@ -7,6 +7,7 @@ flowchart LR
     F["FileSource"] --> S["SourceState: revision, files, record origins"]
     D["SQLiteContentSource"] --> S
     X["XLSXContentSource"] --> S
+    G["GitContentSource"] --> S
     S --> R["revisionCheck of the app"]
     R --> M["merge: paths and limits"]
     M --> L["ContentStore.reload(files:)"]
@@ -63,6 +64,14 @@ The capture started as a copy of `Examples/SQLite` in Content Collections. Diffe
 `XLSXContentSource` copies the workbook into memory and computes the revision from the bytes. Swift-XLSX reads all of it or refuses it. The declared columns then decide what is accepted, and nothing is converted silently. The tables are found by the name of their sheet and their headers and not as Excel tables, because Numbers drops those when it exports.
 
 Swift-XLSX is below 1.0, so none of its types appear in the public API. `FileSource` and `XLSXContentSource` can read the same directory: a workbook that lies beside the content is then also part of `ContentPublication.files`.
+
+## Git
+
+`GitContentSource` reads the files of one commit with Swift-Git. The commit is resolved once per capture, and its full name is the revision. A commit never changes, so the source needs no release file to be consistent. The rules for names, links and limits are those of `FileSource`. Swift-Git compares every object with its name.
+
+A revision changes with every commit, also with one that leaves the directory alone. The client then keeps its snapshot, because it compares the files.
+
+Swift-Git is below 1.0, so none of its types appear in the public API.
 
 ## Errors
 

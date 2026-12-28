@@ -48,6 +48,8 @@ jobs:
         run: bash Scripts/check-magazine.sh
       - name: Workbook example
         run: bash Scripts/check-workbook.sh
+      - name: Commit example
+        run: bash Scripts/check-commit.sh
       - name: Documentation
         run: bash Scripts/build-docs.sh
 
@@ -84,12 +86,14 @@ jobs:
         run: bash Scripts/check-magazine.sh
       - name: Workbook example
         run: bash Scripts/check-workbook.sh
+      - name: Commit example
+        run: bash Scripts/check-commit.sh
       - name: Tests on an iPhone simulator
         run: bash Scripts/test-ios-simulator.sh
       # A build only. Nothing runs on a device.
       - name: Build the libraries for iOS devices
         run: |
-          for scheme in ContentEngine ContentEngineSQLite ContentEngineXLSX; do
+          for scheme in ContentEngine ContentEngineGit ContentEngineSQLite ContentEngineXLSX; do
             xcodebuild -scheme "$scheme" -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios" build -quiet
           done
 
