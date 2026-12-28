@@ -1,5 +1,5 @@
 {
-  "originHash" : "9848a7b97869914599d3ff9aa71848ebb619b359e895b1bb7c33881cf02165b0",
+  "originHash" : "5bf8f8fa911eee3ef080075a6de55d954cdd922e5d40ae2f3cc7904aba54f016",
   "pins" : [
     {
       "identity" : "swift-content-collections",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "085a6b9b7c8a397d504fd6e99a709695f04f745d",
         "version" : "1.3.0"
+      }
+    },
+    {
+      "identity" : "swift-git",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-Git.git",
+      "state" : {
+        "revision" : "1cfcffa6e467110d3baf2101e4310c8a494cc575",
+        "version" : "0.1.0"
       }
     },
     {

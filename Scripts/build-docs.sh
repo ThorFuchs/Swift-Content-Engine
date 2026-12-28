@@ -17,7 +17,7 @@ log="$(swift package --force-resolved-versions dump-symbol-graph --minimum-acces
 graphs="$(sed -n 's/^Files written to //p' <<< "$log" | tail -1)"
 [[ -d "$graphs" ]] || { echo "$log"; echo "error: no symbol graphs" >&2; exit 1; }
 
-for module in ContentEngine ContentEngineSQLite ContentEngineXLSX; do
+for module in ContentEngine ContentEngineGit ContentEngineSQLite ContentEngineXLSX; do
   symbols="$out/symbols/$module"
   mkdir -p "$symbols"
   cp "$graphs/$module.symbols.json" "$symbols/"

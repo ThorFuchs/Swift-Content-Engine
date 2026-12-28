@@ -1,4 +1,4 @@
 version: 1
 builder:
   configs:
-    - documentation_targets: [ContentEngine, ContentEngineSQLite, ContentEngineXLSX]
+    - documentation_targets: [ContentEngine, ContentEngineGit, ContentEngineSQLite, ContentEngineXLSX]

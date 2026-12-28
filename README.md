@@ -1,16 +1,17 @@
 # Swift Content Engine
 
-Loads content from several sources into one validated snapshot. It reads Markdown and other files from a directory, rows from a SQLite database and tables from an Excel workbook, checks that they belong together, and publishes them as one [`ContentSnapshot`](https://github.com/ThorFuchs/Swift-Content-Collections). Every entry leads back to its file and line, its table and key, or its sheet and row.
+Loads content from several sources into one validated snapshot. It reads Markdown and other files from a directory or a Git commit, rows from a SQLite database and tables from an Excel workbook, checks that they belong together, and publishes them as one [`ContentSnapshot`](https://github.com/ThorFuchs/Swift-Content-Collections). Every entry leads back to its file and line, its table and key, or its sheet and row.
 
 **Status:** stable. Only a new major version breaks code. The public enums can get new cases, so a `switch` needs `@unknown default`. See the [changelog](CHANGELOG.md).
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Content-Engine.git", from: "1.0.0")
+.package(url: "https://github.com/ThorFuchs/Swift-Content-Engine.git", from: "1.1.0")
 ```
 
 | Product | Contains | Links |
 |---|---|---|
 | `ContentEngine` | client, live refresh, source contract, merging, publication, origins, file source | Content Collections |
+| `ContentEngineGit` | source for a commit of a local repository | `ContentEngine`, Swift-Git |
 | `ContentEngineSQLite` | SQLite source and its change signal | `ContentEngine`, Swift-SQLite, Swift-JSON |
 | `ContentEngineXLSX` | Excel source | `ContentEngine`, Swift-XLSX, Swift-JSON |
 
@@ -71,6 +72,14 @@ The first row holds the headers, unless `headerRow` says otherwise. What a cell 
 
 Apple Numbers changes content when it exports: `#N/A` becomes the number 0. The engine cannot notice that.
 
+## Git
+
+```swift
+GitContentSource(id: "git", repository: folder, commit: "main", directory: "site")
+```
+
+Reads the committed files of a local repository, without a checkout and without the `git` program. The revision is the name of the commit, so the state is always consistent. Changes that are not committed are not visible. A symbolic link, a submodule or a file in Git LFS is refused, because its content would be missing. Repositories with `reftable` references are refused for now.
+
 ## Stay current
 
 `LiveContent` refreshes the client when something gives a reason, and hands out each new state:
@@ -89,7 +98,7 @@ for await state in live.states() {
 |---|---|
 | Commit through this `SQLiteModelStore` that changes the revision | `changes(in:)` |
 | Raw SQL, another store or another process | `modelStore.requestResync()` or `live.check()`, otherwise the timer |
-| File, workbook or release file | `live.check()`, for example from a file watcher of the app, otherwise the timer |
+| File, workbook, release file or new commit on a branch | `live.check()`, for example from a file watcher of the app, otherwise the timer |
 
 The timer checks 60 seconds after the last success, see `RefreshPolicy`. A check reads the sources again but validates only if a file differs. Changes that follow each other quickly are published together. The engine itself watches no directory.
 
@@ -119,13 +128,14 @@ The timer checks 60 seconds after the last success, see `RefreshPolicy`. A check
 ```bash
 swift run --package-path Examples/Magazine    # posts as files, authors as rows, and what gets refused
 swift run --package-path Examples/Workbook    # posts as files, authors from Excel, and a broken cell
+swift run --package-path Examples/Commit      # a project as the last commit contains it
 swift run --package-path Examples/FilesOnly   # one directory, no SQLite
 swift test
 bash Scripts/check-files-only.sh              # clients link only what they use
-bash Scripts/build-docs.sh docs-out           # the DocC archives of the three products
+bash Scripts/build-docs.sh docs-out           # the DocC archives of the four products
 ```
 
-Requires Swift 6.4, macOS 15 or iOS 18, or Linux. On Linux, `ContentEngineXLSX` needs `zlib1g-dev`. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits. The DocC articles in `Sources` show how to combine sources, follow changes, read another app's database and write a source of your own.
+Requires Swift 6.4, macOS 15 or iOS 18, or Linux. On Linux, `ContentEngineGit` and `ContentEngineXLSX` need `zlib1g-dev`. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits. The DocC articles in `Sources` show how to combine sources, follow changes, read another app's database and write a source of your own.
 
 To release, merge a pull request that changes `VERSION` and adds the section to `CHANGELOG.md`. The workflow *Release* then creates the tag and the GitHub release. Tags are never moved or deleted.
 
