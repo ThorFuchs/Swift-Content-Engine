@@ -20,7 +20,7 @@ public struct GitContentSource: SnapshotSource {
     /// - Parameters:
     ///   - id: The name of this source in revisions, origins and errors.
     ///   - repository: The top level of a working directory or worktree, or a bare repository.
-    ///   - commit: A branch, a tag, `HEAD` or the full name of a commit.
+    ///   - commit: A branch, a tag, `HEAD`, the full or shortened name of a commit, or an expression such as `main~1`.
     ///   - directory: The directory inside the commit whose files are read. Their paths are relative to it.
     public init(id: SourceID, repository: URL, commit: String = "HEAD", directory: String = "") {
         self.id = id; self.repository = repository; self.commit = commit; self.directory = directory

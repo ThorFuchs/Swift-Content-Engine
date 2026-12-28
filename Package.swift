@@ -19,7 +19,7 @@ let package = Package(
         .package(url: "https://github.com/ThorFuchs/Swift-SQLite.git", from: "1.8.0"),
         // Both are below 1.0, so their types stay out of the public API.
         .package(url: "https://github.com/ThorFuchs/Swift-XLSX.git", from: "0.1.0"),
-        .package(url: "https://github.com/ThorFuchs/Swift-Git.git", from: "0.1.0"),
+        .package(url: "https://github.com/ThorFuchs/Swift-Git.git", from: "0.2.0"),
     ],
     targets: [
         .target(name: "ContentEngine", dependencies: [
