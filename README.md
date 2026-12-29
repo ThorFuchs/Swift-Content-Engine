@@ -17,6 +17,18 @@ Loads content from several sources into one validated snapshot. It reads Markdow
 
 An app links only the products it uses. SwiftPM still downloads all packages of the graph.
 
+## Which package do I need?
+
+| You want to | Use |
+|---|---|
+| load one directory, or files that you already have in memory, into a validated snapshot | [Swift Content Collections](https://thorfuchs.github.io/Swift-Content-Collections/) alone |
+| load from SQLite, Excel or a Git commit, combine several sources, know where an entry came from, or refresh by itself | Swift Content Engine |
+| search, filter or page through many rows while somebody types | a query against a database of your app, with [Swift-SQLite](https://github.com/ThorFuchs/Swift-SQLite) |
+
+The engine uses Content Collections and does not replace it: Content Collections decodes the files, checks schemas and references, and builds the [snapshot, its views and prepared collections](https://thorfuchs.github.io/Swift-Content-Collections/ContentCollections/documentation/contentcollections/preparedcollectionsandviews/). The engine decides which files it gets. A view is computed when content is loaded and is the same for every reader. A search with changing filters is a query. [Swift-SQL](https://github.com/ThorFuchs/Swift-SQL) can build its statement and bindings; Swift-SQLite runs it in a transaction. Editing content and deciding what is published stay with your app.
+
+Content in a SQLite database? Start with [Examples/Magazine](Examples/Magazine).
+
 ## Use
 
 ```swift
@@ -43,6 +55,8 @@ print(publication.origin(of: author)!)   // database: authors[slug="ann"]
 `publication.files` contains everything the snapshot was loaded from, also the manifest and the schemas: `publication.files["schemas/author.schema.json"]`.
 
 The project's manifest, `content.json`, comes from one of the sources. It declares `records/authors.json` like any other file.
+
+A revision names a state of a source; it does not identify the content. A new commit that leaves the chosen directory alone gives a new publication with the same snapshot. To find out whether content changed, compare `publication.snapshot.generation`.
 
 If a refresh fails or is cancelled, `client.current` stays as it was. The error names the source and the file and line, or the table and key. It contains no other values and no absolute paths.
 
@@ -79,6 +93,8 @@ GitContentSource(id: "git", repository: folder, commit: "main", directory: "site
 ```
 
 Reads the committed files of a local repository, without a checkout and without the `git` program. The revision is the name of the commit, so the state is always consistent. Changes that are not committed are not visible. A symbolic link, a submodule or a file in Git LFS is refused, because its content would be missing. `commit` can also be a shortened name or an expression such as `main~1`. Repositories with `reftable` references work as well.
+
+Every refresh reads all files of the directory at that commit and keeps them in memory with the publication. Nothing is loaded blob by blob.
 
 ## Stay current
 
@@ -135,7 +151,7 @@ bash Scripts/check-files-only.sh              # clients link only what they use
 bash Scripts/build-docs.sh docs-out           # the DocC archives of the four products
 ```
 
-Requires Swift 6.4, macOS 15 or iOS 18, or Linux. On Linux, `ContentEngineGit` and `ContentEngineXLSX` need `zlib1g-dev`. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits. The DocC articles in `Sources` show how to combine sources, follow changes, read another app's database and write a source of your own.
+Requires Swift 6.4, macOS 15 or iOS 18, or Linux. On Linux, `ContentEngineGit` and `ContentEngineXLSX` need `zlib1g-dev`. [Documentation/Architecture.md](Documentation/Architecture.md) explains the design and its limits. The DocC articles in `Sources` show how to choose a package, combine sources, follow changes, read another app's database, move from the former `SQLiteContent` sample and write a source of your own.
 
 To release, merge a pull request that changes `VERSION` and adds the section to `CHANGELOG.md`. The workflow *Release* then creates the tag and the GitHub release. Tags are never moved or deleted.
 

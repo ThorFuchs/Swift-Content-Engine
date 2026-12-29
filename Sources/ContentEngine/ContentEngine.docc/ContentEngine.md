@@ -20,13 +20,14 @@ for author in try publication.snapshot.records("authors") {
 ```
 
 This module reads directories and links neither SQLite nor a reader for Excel or Git. The products
-`ContentEngineSQLite`, `ContentEngineXLSX` and `ContentEngineGit` add those sources. If your app loads one directory and decides itself when to do so, Content
-Collections alone is enough.
+`ContentEngineSQLite`, `ContentEngineXLSX` and `ContentEngineGit` add those sources. If your app loads one directory and
+decides itself when to do so, Content Collections alone is enough: see <doc:ChoosingAPackage>.
 
 ## Topics
 
 ### Essentials
 
+- <doc:ChoosingAPackage>
 - <doc:CombiningSources>
 - ``ContentClient``
 - ``ContentPublication``

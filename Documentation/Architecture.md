@@ -1,6 +1,16 @@
 # Architecture
 
-Swift Content Engine sits above Swift Content Collections. Content Collections owns schemas, validation, references and snapshots and knows neither databases nor networks. The engine captures sources, compares their revisions, merges their files and publishes once.
+Swift Content Engine sits above Swift Content Collections. Content Collections decodes files, owns schemas, validation, references, views and snapshots, and knows neither databases nor networks. The engine captures sources, compares their revisions, merges their files and publishes once.
+
+| Task | Owner |
+|---|---|
+| Decode Markdown, YAML and other formats; check schemas, IDs and references; build views and the snapshot | Content Collections |
+| Capture bounded states with a revision, combine them, remember origins, keep the last good publication | Content Engine |
+| Build SQL statements and their bindings | the app, by hand or with Swift-SQL |
+| Transactions and execution | Swift-SQLite |
+| Which revisions belong together, edits, permissions, what is published, search and paging while somebody types | the app |
+
+Content Collections has [a website](https://thorfuchs.github.io/Swift-Content-Collections/) with its guides and API reference.
 
 ```mermaid
 flowchart LR
@@ -25,6 +35,14 @@ These steps are one unit. `ContentClient` is an actor, but that alone would let 
 
 A cancelled or failed unit publishes nothing. Cancelling a refresh that is still waiting does not touch the running one; it reports the cancellation once its turn comes.
 
+## Revision, generation, publication
+
+- A **revision** is the source's own name for a state, such as a commit or a marker in a database.
+- A **generation** identifies the validated content: Content Collections computes it from the configuration and all bytes that were read. Equal content has an equal generation.
+- A **publication** is what one refresh made current: a snapshot with the revisions, files and origins it came from.
+
+The first two can differ. A commit outside the chosen directory is a new revision with the same files, so the new publication carries the new revision and reuses the snapshot.
+
 ## Source contract
 
 `SnapshotSource` has one method, `capture(limits:)`. Its result is plain memory: a revision and a list of files with path and bytes. Generated files also carry one origin per item, which turns the item index in `ContentEntry.location` into a table and key. For a workbook it is the sheet and row (`SheetOrigin`).
@@ -43,7 +61,7 @@ A state always contains the last valid publication and, if the newest refresh fa
 
 `SQLiteContentSource.changes(in:)` compares the revision before it signals. A commit that forgets to change the revision is not signalled. The next refresh finds it, because it compares the files and not the revisions.
 
-The control flow comes from `Examples/LiveReader` in Content Collections.
+The control flow comes from the former `Examples/LiveReader` in Content Collections.
 
 ## Releases
 
@@ -53,11 +71,11 @@ The control flow comes from `Examples/LiveReader` in Content Collections.
 
 One read transaction returns the revision marker and all rows, so a concurrent commit is completely in the state or not at all. The producer has to change the marker in the same transaction as the content; the engine trusts it. A connection opened by the source may read only the declared tables. Swift-SQLite is used without its `SwiftJSON` trait, so Content Collections alone decides the Swift-JSON version.
 
-The capture started as a copy of `Examples/SQLite` in Content Collections. Differences:
+The capture started as a copy of `Examples/SQLite` in Content Collections, a sample that is retired there. This is now the maintained implementation. Differences:
 
 - It returns files instead of a finished `ContentMemoryFileTree`, whose files cannot be taken out again.
 - Every query names its table and key, and two rows with the same key are refused.
-- Files stored as BLOBs and files supplied by the host are left out. Files come from other sources.
+- Files stored as BLOBs and files supplied by the host are left out. Files come from other sources. For stored files the app writes a small source of its own; `StoredFilesTests` contains one, and the article *Moving from the SQLiteContent sample* explains it.
 
 ## Excel
 
@@ -69,7 +87,7 @@ Swift-XLSX is below 1.0, so none of its types appear in the public API. `FileSou
 
 `GitContentSource` reads the files of one commit with Swift-Git. The commit is resolved once per capture, and its full name is the revision. A commit never changes, so the source needs no release file to be consistent. The rules for names, links and limits are those of `FileSource`. Swift-Git compares every object with its name.
 
-A revision changes with every commit, also with one that leaves the directory alone. The client then keeps its snapshot, because it compares the files.
+A revision changes with every commit, also with one that leaves the directory alone. The client then keeps its snapshot, because it compares the files. A refresh reads all files of the directory again; there is no incremental refresh by blob.
 
 Swift-Git is below 1.0, so none of its types appear in the public API.
 

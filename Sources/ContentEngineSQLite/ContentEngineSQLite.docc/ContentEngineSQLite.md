@@ -21,6 +21,9 @@ let source = SQLiteContentSource(
 Each query becomes one JSON array file, which the manifest declares like any other file. The writer of the database has
 to change the revision in the same transaction as the content.
 
+[Examples/Magazine](https://github.com/ThorFuchs/Swift-Content-Engine/tree/main/Examples/Magazine) is the complete
+program: Markdown files and rows of one release, the way from an entry back to its row, and what is refused.
+
 The source opens the file read-only, and its connection may read only the tables and call only the functions that the
 queries declare.
 
@@ -29,6 +32,7 @@ queries declare.
 ### Reading rows
 
 - <doc:ReadingAnotherAppsDatabase>
+- <doc:MovingFromTheSample>
 - ``SQLiteContentSource``
 - ``RevisionQuery``
 - ``RecordQuery``
