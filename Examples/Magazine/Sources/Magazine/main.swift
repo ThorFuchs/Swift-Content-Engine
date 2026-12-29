@@ -44,6 +44,7 @@ func makeClient(_ root: URL, release: URL, database path: String) throws -> Cont
         sources: [
             // Follows the announced export. The export itself is never written again.
             FileSource(id: "files") { root.appendingPathComponent("exports").appendingPathComponent(try ContentRelease(contentsOf: release).name) },
+            // One read transaction returns the revision and all rows, then the database is closed.
             SQLiteContentSource(
                 id: "database", path: path,
                 revision: RevisionQuery(sql: "SELECT value FROM meta WHERE key = 'revision'", tables: ["meta"]),
